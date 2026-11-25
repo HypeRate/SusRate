@@ -30,6 +30,13 @@ Save("trace-calm", SpriteArt.Polygraph(132, 52, calm, SpriteArt.Rgba.Hex(0x4CF07
 Save("trace-low", SpriteArt.Polygraph(132, 52, lowish, SpriteArt.Rgba.Hex(0x4CF07A)));
 Save("trace-spike", SpriteArt.Polygraph(132, 52, spike, SpriteArt.Rgba.Hex(0xFFD23F)));
 Save("badge-alarm", SpriteArt.Panel(96, 40, 6, SpriteArt.Rgba.Hex(0xC8102E, 235), SpriteArt.Black));
+var calmLong = new float[] { 95, 96, 97, 96, 95, 96, 98, 97, 96, 95, 96, 97 };
+var spikeLong = new float[] { 100, 101, 100, 102, 101, 103, 106, 112, 119, 125, 129, 131 };
+Save("strip-calm", SpriteArt.Polygraph(400, 40, calmLong, SpriteArt.Rgba.Hex(0x2FBF5A), false));
+Save("strip-spike", SpriteArt.Polygraph(400, 40, spikeLong, SpriteArt.Rgba.Hex(0xE5233B), false));
+Save("glow-red", SpriteArt.Glow(96, 22, 18, SpriteArt.Rgba.Hex(0xFF2A44, 230)));
+Save("sticker", SpriteArt.Sticker(96, SpriteArt.White));
+Save("sticker-red", SpriteArt.Sticker(96, SpriteArt.Rgba.Hex(0xFFE3E7)));
 Console.WriteLine($"Wrote sprites to {Path.GetFullPath(outDir)}");
 
 static byte[] Png(SpriteArt.Image img)

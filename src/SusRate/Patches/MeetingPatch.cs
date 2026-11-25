@@ -7,34 +7,31 @@ using UnityEngine;
 namespace SusRate.Patches;
 
 /// <summary>
-/// The lie detector: under every name in the meeting a plaque in the heart-badge style with a heart
-/// beating at that player's real BPM, the number and a live polygraph trace of the last 20 seconds.
-/// A spike (+15 BPM in ten seconds) turns the plaque red, the trace yellow, and makes it tremble.
+/// The lie detector, drawn right on each name plate in the meeting: under the name a heart beating at
+/// that player's real BPM, the number in the same outlined style as the name, and a thin polygraph trace
+/// of the last 20 seconds. A spike (+15 BPM in ten seconds) turns number and trace red and puts a soft,
+/// pulsing red glow around the whole plate.
 /// </summary>
 [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Update))]
 internal static class MeetingPatch
 {
-    private const string PlaqueName = "SusRatePlaque";
+    private const string RootName = "SusRateDetector";
 
-    // The plaque is designed in its own units (like the HUD badge) and scaled to the name's line height.
-    private const float PlaqueW = 3.05f;
-    private const float PlaqueH = 0.62f;
-
-    private sealed class Plaque
+    private sealed class Detector
     {
         public Transform Root = null!;
-        public SpriteRenderer Bg = null!;
         public SpriteRenderer Heart = null!;
+        public TextMeshPro Text = null!;
         public SpriteRenderer Trace = null!;
         public Sprite TraceSprite = null!;
-        public TextMeshPro Text = null!;
-        public Vector3 Home;
+        public SpriteRenderer? Glow;
+        public float HeartSize;
         public float Phase;
         public int Version = -1;
         public bool Alarm;
     }
 
-    private static readonly Dictionary<byte, Plaque> Plaques = new();
+    private static readonly Dictionary<byte, Detector> Detectors = new();
     private static System.IntPtr _meeting;
 
     public static void Postfix(MeetingHud __instance)
@@ -51,92 +48,140 @@ internal static class MeetingPatch
         {
             if (area == null || area.NameText == null) continue;
             var id = area.PlayerId;
-            if (!Plaques.TryGetValue(id, out var p) || p.Root == null) Plaques[id] = p = Build(area);
-            Animate(p, id);
+            if (!Detectors.TryGetValue(id, out var d) || d.Root == null) Detectors[id] = d = Build(area);
+            Animate(d, id);
         }
     }
 
     public static void Reset()
     {
         // The trace textures are kept across scenes (HideAndDontSave), so free them explicitly.
-        foreach (var p in Plaques.Values)
+        foreach (var d in Detectors.Values)
         {
-            if (p.TraceSprite == null) continue;
-            Object.Destroy(p.TraceSprite.texture);
-            Object.Destroy(p.TraceSprite);
+            if (d.TraceSprite == null) continue;
+            Object.Destroy(d.TraceSprite.texture);
+            Object.Destroy(d.TraceSprite);
         }
-        Plaques.Clear();
+        Detectors.Clear();
         _meeting = System.IntPtr.Zero;
     }
 
-    private static void Animate(Plaque p, byte id)
+    private static void Animate(Detector d, byte id)
     {
         var bpm = HeartRateStore.Get(id);
         var alarm = bpm != null && HeartRateStore.IsSpiking(id);
 
-        // Heart beats at the player's BPM; a grey, still heart when there is none.
-        p.Phase += Time.deltaTime * (bpm ?? 0) / 60f;
-        p.Heart.sprite = bpm != null ? Sprites.Heart : Sprites.HeartGrey;
-        UiKit.SetSize(p.Heart, 0.48f * (bpm != null ? 1f + (alarm ? 0.24f : 0.15f) * UiKit.Beat(p.Phase) : 1f));
+        d.Phase += Time.deltaTime * (bpm ?? 0) / 60f;
+        d.Heart.sprite = bpm != null ? Sprites.Heart : Sprites.HeartGrey;
+        var grow = bpm == null ? 1f : (alarm ? 1.2f : 1f) * (1f + (alarm ? 0.2f : 0.14f) * UiKit.Beat(d.Phase));
+        UiKit.SetSize(d.Heart, d.HeartSize * grow);
 
-        p.Text.text = bpm == null
-            ? "<color=#9AA0A8><size=80%>NO DATA</size></color>"
-            : alarm ? $"<b>{bpm}</b><size=55%> BPM</size><color=#FFD23F><b>!</b></color>" : $"<b>{bpm}</b><size=55%> BPM</size>";
+        d.Text.text = bpm == null
+            ? "<color=#9AA0A8>--</color>"
+            : alarm
+                ? $"<color=#FF4D6D>{bpm}<size=58%> BPM</size></color>"
+                : $"{bpm}<size=58%> BPM</size>";
 
         // Redraw the trace only when a new value came in or the alarm state flipped.
         var version = HeartRateStore.Version(id);
-        if (version != p.Version || alarm != p.Alarm)
+        if (version != d.Version || alarm != d.Alarm)
         {
-            p.Version = version;
-            Sprites.DrawTrace(p.TraceSprite, HeartRateStore.History(id), alarm);
+            d.Version = version;
+            Sprites.DrawTrace(d.TraceSprite, HeartRateStore.History(id), alarm);
         }
-        p.Trace.gameObject.SetActive(bpm != null);
+        d.Trace.gameObject.SetActive(bpm != null);
+        d.Alarm = alarm;
 
-        if (alarm != p.Alarm) p.Bg.sprite = alarm ? Sprites.BadgeAlarm : Sprites.Badge;
-        p.Alarm = alarm;
-
-        // Tremble while alarmed, like a needle jumping on paper.
-        p.Root.localPosition = alarm
-            ? p.Home + new Vector3(Mathf.Sin(Time.time * 47f), Mathf.Sin(Time.time * 61f + 1f), 0) * 0.012f
-            : p.Home;
+        if (d.Glow != null)
+        {
+            d.Glow.gameObject.SetActive(alarm);
+            if (alarm) d.Glow.color = new Color(1, 1, 1, 0.775f + 0.225f * Mathf.Sin(Time.time * Mathf.PI * 2f)); // pulses once a second
+        }
     }
 
-    private static Plaque Build(PlayerVoteArea area)
+    private static Detector Build(PlayerVoteArea area)
     {
         var name = area.NameText;
         var parent = name.transform.parent;
-        var old = parent.Find(PlaqueName);
+        var old = parent.Find(RootName);
         if (old != null) Object.Destroy(old.gameObject);
 
-        // Size: plaque height ≈ one name line, placed one line below the name, left edge on the name's left edge.
-        var lineHeight = name.fontSize / 10f * name.transform.localScale.y;
-        var scale = lineHeight * 1.1f / PlaqueH;
-        var rect = name.rectTransform.rect;
-        var nameLeft = name.transform.localPosition.x + rect.xMin * name.transform.localScale.x;
-        var home = new Vector3(nameLeft + PlaqueW * scale / 2, name.transform.localPosition.y - lineHeight * 1.12f,
-            name.transform.localPosition.z - 0.01f);
-
-        var root = new GameObject(PlaqueName);
+        // Work in the name's own space: one line under the name, starting at the name's left edge.
+        var root = new GameObject(RootName);
         root.layer = name.gameObject.layer;
         root.transform.SetParent(parent, false);
-        root.transform.localPosition = home;
-        root.transform.localScale = Vector3.one * scale;
+        root.transform.localScale = name.transform.localScale;
+        var line = name.fontSize / 10f;
+        root.transform.localPosition = name.transform.localPosition + new Vector3(0, -line * 1.0f * name.transform.localScale.y, -0.01f);
         var t = root.transform;
-        var order = name.sortingOrder + 1 - UiKit.BaseOrder; // UiKit adds BaseOrder
 
-        var p = new Plaque { Root = t, Home = home };
-        p.Bg = UiKit.Sliced("Background", t, Sprites.Badge, 0, 0, PlaqueW, PlaqueH, order);
-        p.Heart = UiKit.Icon("Heart", t, Sprites.HeartGrey, -PlaqueW / 2 + 0.34f, 0.01f, 0.48f, order + 2);
-        p.Text = UiKit.Text("Bpm", t, -PlaqueW / 2 + 0.64f, 0.02f, 2.9f, TextAlignmentOptions.Left, Color.white, true, order + 2, 1.1f);
-        p.Text.font = name.font;
+        var rect = name.rectTransform.rect;
+        var x0 = rect.xMin;
+        var order = name.sortingOrder + 1;
+        var d = new Detector { Root = t, HeartSize = line * 0.78f };
 
-        // Polygraph strip on the right side of the plaque.
-        var trace = UiKit.Child("Trace", t, PlaqueW / 2 - 0.66f, 0f, -0.015f).AddComponent<SpriteRenderer>();
-        trace.sprite = Sprites.NewTrace(132, 52);
-        p.TraceSprite = trace.sprite;
-        trace.sortingOrder = UiKit.BaseOrder + order + 1;
-        UiKit.SetSize(trace, 1.08f);
-        p.Trace = trace;
-        return p;
+        d.Heart = Sprite("Heart", t, Sprites.HeartGrey, x0 + line * 0.42f, 0, order);
+        UiKit.SetSize(d.Heart, d.HeartSize);
+
+        var textGo = new GameObject("Bpm");
+        textGo.layer = root.layer;
+        textGo.transform.SetParent(t, false);
+        textGo.transform.localPosition = new Vector3(x0 + line * 0.92f, 0, -0.01f);
+        var text = textGo.AddComponent<TextMeshPro>();
+        text.font = name.font;
+        text.fontSharedMaterial = name.fontSharedMaterial; // same outline as the name
+        text.fontSize = name.fontSize * 0.82f;
+        text.enableAutoSizing = false;
+        text.alignment = TextAlignmentOptions.Left;
+        text.enableWordWrapping = false;
+        text.color = Color.white;
+        text.sortingOrder = order;
+        text.rectTransform.pivot = new Vector2(0f, 0.5f);
+        text.rectTransform.sizeDelta = new Vector2(rect.width * 0.5f, line);
+        d.Text = text;
+
+        // Thin trace on the right part of the plate, no background: it is drawn on the plate itself.
+        var traceSprite = Sprites.NewTrace(200, 40);
+        d.TraceSprite = traceSprite;
+        d.Trace = Sprite("Trace", t, traceSprite, rect.xMin + rect.width * 0.72f, 0, order);
+        var traceWidth = rect.width * 0.42f;
+        d.Trace.transform.localScale = new Vector3(traceWidth / 2f, line * 0.72f / 0.4f, 1f); // sprite is 2 × 0.4 units
+
+        d.Glow = BuildGlow(area);
+        return d;
+    }
+
+    private static SpriteRenderer Sprite(string name, Transform parent, Sprite sprite, float x, float y, int order)
+    {
+        var go = new GameObject(name);
+        go.layer = parent.gameObject.layer;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = new Vector3(x, y, -0.01f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.sortingOrder = order;
+        return sr;
+    }
+
+    /// <summary>A soft red glow sized to the plate's background, just behind it.</summary>
+    private static SpriteRenderer? BuildGlow(PlayerVoteArea area)
+    {
+        var bg = area.Background;
+        if (bg == null) return null;
+        var go = new GameObject("SusRateGlow");
+        go.layer = bg.gameObject.layer;
+        go.transform.SetParent(area.transform, false);
+        var b = bg.bounds;
+        go.transform.position = new Vector3(b.center.x, b.center.y, bg.transform.position.z + 0.01f);
+
+        var scale = area.transform.lossyScale;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = Sprites.GlowRed;
+        sr.drawMode = SpriteDrawMode.Sliced;
+        const float pad = 0.22f; // world units around the plate
+        sr.size = new Vector2((b.size.x + 2 * pad) / scale.x, (b.size.y + 2 * pad) / scale.y);
+        sr.sortingOrder = bg.sortingOrder - 1;
+        go.SetActive(false);
+        return sr;
     }
 }

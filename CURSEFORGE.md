@@ -34,8 +34,8 @@ Now you know who to vote for.
 ━━━━━━━━━━━━━━━━━━━━
 ❤️ A heart badge beating at your real BPM, with the change over the last seconds
 🧰 A SusRate panel in the Among Us look: enter your HypeRate ID once, done
-🕵️ Lie detector: in every meeting each player gets a plaque with a beating heart, the BPM and a live polygraph trace
-⚡ Spike alarm: a jump of 15+ BPM in ten seconds turns the plaque red and makes it tremble
+🕵️ Lie detector: in every meeting each name plate shows a beating heart, the BPM and a live polygraph trace
+⚡ Spike alarm: a jump of 15+ BPM in ten seconds turns it red and makes the plate glow
 🔒 Privacy: switch sharing off and only you see your heart rate
 👥 Players without a watch or without SusRate simply show "-- BPM"
 

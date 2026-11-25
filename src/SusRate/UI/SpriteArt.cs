@@ -197,7 +197,7 @@ public static class SpriteArt
     /// Values are oldest first; the scale adapts (at least 20 BPM tall) so small changes still move.
     /// Cheap enough to redraw a few times per second: one pass over the pixels, no supersampling.
     /// </summary>
-    public static Image Polygraph(int w, int h, float[] values, Rgba line)
+    public static Image Polygraph(int w, int h, float[] values, Rgba line, bool screen = true)
     {
         var px = new byte[w * h * 4];
         // A small dark monitor screen with rounded corners, a thin rim and a faint grid.
@@ -206,7 +206,7 @@ public static class SpriteArt
         for (var y = 0; y < h; y++)
         {
             var d = RoundRect(x + 0.5f, y + 0.5f, w / 2f, h / 2f, w / 2f - 0.5f, h / 2f - 0.5f, rr);
-            if (d > 0.5f) continue;
+            if (d > 0.5f || !screen) continue;
             var edge = Math.Clamp(0.5f - d, 0, 1);
             var rim = d > -1.5f;
             var grid = x % (w / 8) == 0 || y == h / 2;
@@ -266,6 +266,31 @@ public static class SpriteArt
             if (a > 0) Blend(px, w, x, y, new Rgba(255, 255, 255, (byte)(a * 255)));
         }
         return new Image(w, h, px);
+    }
+
+    /// <summary>9-slice soft glow: a rounded rectangle whose alpha fades out over <paramref name="blur"/> px.</summary>
+    public static Image Glow(int size, int radius, int blur, Rgba color)
+    {
+        var px = new byte[size * size * 4];
+        var half = size / 2f;
+        for (var y = 0; y < size; y++)
+        for (var x = 0; x < size; x++)
+        {
+            var d = RoundRect(x + 0.5f, y + 0.5f, half, half, half - blur, half - blur, radius);
+            var a = d <= 0 ? 1f : MathF.Max(0, 1 - d / blur);
+            a = a * a * (3 - 2 * a); // smooth falloff
+            Put(px, size, x, y, color with { A = (byte)(color.A * a) });
+        }
+        return new Image(size, size, px);
+    }
+
+    /// <summary>Round sticker: white disc with a thick black outline (like the game's vote stickers).</summary>
+    public static Image Sticker(int size, Rgba fill)
+    {
+        var c = size / 2f;
+        return Render(size, size,
+            ((x, y) => Circle(x, y, c, c, c - 1), Black),
+            ((x, y) => Circle(x, y, c, c, c - 1 - size * 0.08f), fill));
     }
 
     private static void Put(byte[] px, int w, int x, int y, Rgba c)
