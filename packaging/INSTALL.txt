@@ -11,9 +11,9 @@ INSTALL (Among Us on Steam, Epic or Microsoft Store, PC)
 HEART RATE
 
 4. Start HypeRate on your watch or phone (or HypeRate Desktop).
-5. In Among Us, open the chat in any lobby and type:   /hr YOUR-HYPERATE-ID
-   (the ID from your HypeRate app). Only you see this message.
-   SusRate remembers it, so you do this only once. Your BPM shows in the top corner.
+5. In the first lobby the SusRate window opens: type your HypeRate ID, click CONNECT.
+   SusRate remembers it. The heart in the bottom-left corner now beats with your pulse.
+   Click the heart any time to open the window again.
 
 Everyone who should see heart rates in meetings needs SusRate too.
 Best played in a private lobby with friends.

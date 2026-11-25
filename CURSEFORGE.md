@@ -17,6 +17,7 @@ CurseForge ships BepInEx inside the ZIP, so players only unpack it into the game
 | License | MIT |
 | Source | link to the GitHub repository |
 | Logo | 400×400, heart + crewmate-free design (no Innersloth artwork) |
+| Screenshots | `docs/ui-preview.png`, later real in-game screenshots |
 
 File name on upload: `SusRate v0.1.0 (x64 - Steam/Epic/MS Store)`, same pattern the big mods use.
 
@@ -31,7 +32,8 @@ Now you know who to vote for.
 ━━━━━━━━━━━━━━━━━━━━
 ✨ FEATURES
 ━━━━━━━━━━━━━━━━━━━━
-❤️ Your real BPM in the top corner, with the change over the last seconds
+❤️ A heart badge beating at your real BPM, with the change over the last seconds
+🧰 A SusRate panel in the Among Us look: enter your HypeRate ID once, done
 🕵️ Lie detector: everyone's heart rate under their name in every meeting
 ⚡ Spike warning: a jump of 15+ BPM in ten seconds turns bold
 🔒 Privacy: switch sharing off and only you see your heart rate
@@ -43,7 +45,7 @@ Now you know who to vote for.
 1. Download the ZIP and copy everything into your Among Us folder (next to "Among Us.exe")
 2. Start Among Us (the first start takes a minute or two)
 3. Start HypeRate on your smartwatch or phone
-4. In any lobby type  /hr YOUR-HYPERATE-ID  in the chat. Only you see it, and SusRate remembers it.
+4. In the first lobby the SusRate panel pops up: enter your HypeRate ID, click CONNECT.
    That's it: no extra program on your PC.
 
 ⚠️ Everyone who should see heart rates needs SusRate. Best in a private lobby with friends.

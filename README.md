@@ -7,10 +7,15 @@ in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
 
 > Fan-made mod, not affiliated with Innersloth LLC. Among Us is a trademark of Innersloth LLC.
 
+![SusRate panel and heart badge (preview rendered from the mod's own sprites; the game uses its own font)](docs/ui-preview.png)
+
 ## Features (MVP, version 0.1)
 
-- **Your heart rate** in the top corner, with the change over the last few seconds
-- **Lie detector in meetings:** the BPM of every player with SusRate under their name
+- **Heart badge** in the bottom-left corner: a heart beating at your real BPM, with the change over
+  the last few seconds. Click it to open the SusRate panel.
+- **SusRate panel** in the Among Us look: enter your HypeRate ID, see the connection, switch sharing
+  and the badge. Opens by itself the first time you enter a lobby without an ID.
+- **Lie detector in meetings:** a beating heart and the BPM of every player with SusRate under their name
 - **Spike:** if someone's heart rate rises by 15+ BPM within ten seconds it turns bold with `!`
 - **Privacy:** switch off sharing in the config, then only you see your heart rate
 - Players without SusRate or without a heart rate show `-- BPM` and play as usual
@@ -32,7 +37,8 @@ in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
 2. Unpack everything into your Among Us folder, next to `Among Us.exe`
    (Steam: right-click Among Us › Manage › Browse local files).
 3. Start Among Us; the first start takes a minute or two.
-4. In any lobby, type `/hr YOUR-HYPERATE-ID` in the chat. Only you see it, and SusRate remembers it.
+4. In the first lobby the SusRate panel opens: type your HypeRate ID and click **CONNECT**.
+   SusRate remembers it. (Typing `/hr YOUR-ID` in the chat works too.)
 
 Already using BepInEx for other mods? Then only copy `BepInEx/plugins/SusRate.dll`.
 
@@ -53,7 +59,7 @@ After the first start you find `BepInEx/config/io.hyperate.susrate.cfg`:
 | Command | |
 | --- | --- |
 | `/hr abc123` | Save your HypeRate ID and connect |
-| `/hr` | Show ID, connection and current heart rate |
+| `/hr` | Open the SusRate panel |
 | `/hr off` | Forget the ID |
 
 These messages are never sent to the other players. If your account can only use quick chat, put
@@ -66,6 +72,15 @@ powershell -ExecutionPolicy Bypass -File tools\fake-heartrate.ps1
 ```
 
 writes a made-up heart rate around 78 BPM that jumps up every 30 seconds.
+
+## Development
+
+The sprites are drawn in code (`src/SusRate/UI/SpriteArt.cs`), no image files. To look at them
+outside the game:
+
+```bash
+dotnet run --project tools/SpritePreview -- sprite-preview
+```
 
 ## Build
 

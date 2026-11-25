@@ -6,5 +6,9 @@ namespace SusRate.Patches;
 [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameEnd))]
 internal static class GameEndPatch
 {
-    public static void Postfix() => HeartRateStore.Clear();
+    public static void Postfix()
+    {
+        HeartRateStore.Clear();
+        MeetingPatch.Reset();
+    }
 }

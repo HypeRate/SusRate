@@ -4,7 +4,7 @@ namespace SusRate.Patches;
 
 /// <summary>
 /// "/hr ABC123" in the chat saves the HypeRate ID and connects, "/hr off" forgets it,
-/// "/hr" shows the status. These messages are never sent to the other players.
+/// "/hr" opens the SusRate window. These messages are never sent to the other players.
 /// </summary>
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
 internal static class ChatPatch
@@ -21,7 +21,11 @@ internal static class ChatPatch
         string reply;
         if (arg.Length == 0)
         {
-            reply = Status.Describe();
+            // Opens the SusRate window (the only way back when the heart badge is switched off).
+            field.Clear();
+            __instance.Close();
+            if (HudManager.InstanceExists) UI.SettingsPanel.Open(HudManager.Instance);
+            return false;
         }
         else if (arg.Equals("off", System.StringComparison.OrdinalIgnoreCase))
         {
