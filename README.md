@@ -15,8 +15,12 @@ in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
   the last few seconds. Click it to open the SusRate panel.
 - **SusRate panel** in the Among Us look: enter your HypeRate ID, see the connection, switch sharing
   and the badge. Opens by itself the first time you enter a lobby without an ID.
-- **Lie detector in meetings:** a beating heart and the BPM of every player with SusRate under their name
-- **Spike:** if someone's heart rate rises by 15+ BPM within ten seconds it turns bold with `!`
+- **Lie detector in meetings:** under every name a plaque with a heart beating at that player's BPM,
+  the number and a live polygraph trace of the last 20 seconds
+- **Spike:** if someone's heart rate rises by 15+ BPM within ten seconds the plaque turns red,
+  the trace yellow, and it trembles
+
+![Lie detector in a meeting (schematic: meeting screen simplified, SusRate plaques to scale)](docs/ui-preview-meeting.png)
 - **Privacy:** switch off sharing in the config, then only you see your heart rate
 - Players without SusRate or without a heart rate show `-- BPM` and play as usual
 

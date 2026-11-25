@@ -13,6 +13,7 @@ internal static class Sprites
     public static Sprite Panel => Sliced("panel", () => SpriteArt.Panel(96, 30, 7, Rgba.Hex(0xF4F4F6), Black), 37, 150);
     public static Sprite Header => Sliced("header", () => SpriteArt.Panel(96, 30, 7, HeartRed, Black), 37, 150);
     public static Sprite Badge => Sliced("badge", () => SpriteArt.Panel(96, 40, 6, Rgba.Hex(0x14161B, 215), Black), 46, 128);
+    public static Sprite BadgeAlarm => Sliced("badge-alarm", () => SpriteArt.Panel(96, 40, 6, Rgba.Hex(0xC8102E, 235), Black), 46, 128);
     public static Sprite Input => Sliced("input", () => SpriteArt.Panel(64, 16, 5, White, Black), 22, 120);
     public static Sprite InputFocused => Sliced("input-focus", () => SpriteArt.Panel(64, 16, 5, Rgba.Hex(0xFFF6D6), Rgba.Hex(0x1A1A1A)), 22, 120);
     public static Sprite GreenButton => Sliced("btn-green", () => SpriteArt.Button(64, 18, 5, Green, Rgba.Hex(0x23843A)), 24, 120);
@@ -27,6 +28,33 @@ internal static class Sprites
     public static Sprite DotRed => Simple("dot-red", () => SpriteArt.Dot(32, HeartRed));
     public static Sprite DotGrey => Simple("dot-grey", () => SpriteArt.Dot(32, Grey));
     public static Sprite DotYellow => Simple("dot-yellow", () => SpriteArt.Dot(32, Rgba.Hex(0xF5C518)));
+
+    public static readonly Rgba TraceGreen = Rgba.Hex(0x4CF07A);
+    public static readonly Rgba TraceRed = Rgba.Hex(0xFFD23F);
+
+    /// <summary>A live polygraph sprite with its own texture, redrawn with <see cref="DrawTrace"/>.</summary>
+    public static Sprite NewTrace(int w, int h)
+    {
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.HideAndDontSave,
+        };
+        tex.LoadRawTextureData(new byte[w * h * 4]);
+        tex.Apply(false, false);
+        var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+        sprite.hideFlags = HideFlags.HideAndDontSave;
+        return sprite;
+    }
+
+    public static void DrawTrace(Sprite sprite, float[] values, bool alarm)
+    {
+        var tex = sprite.texture;
+        var img = SpriteArt.Polygraph(tex.width, tex.height, values, alarm ? TraceRed : TraceGreen);
+        tex.LoadRawTextureData(img.Pixels);
+        tex.Apply(false, false);
+    }
 
     private static Sprite Simple(string key, System.Func<Image> draw) => Get(key, draw, 0, 100);
 

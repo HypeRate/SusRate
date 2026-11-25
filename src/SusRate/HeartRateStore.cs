@@ -8,13 +8,14 @@ namespace SusRate;
 public static class HeartRateStore
 {
     public const double MaxAgeSeconds = 10.0;
-    private const double HistorySeconds = 15.0;
+    private const double HistorySeconds = 20.0;
     private const double SpikeWindowSeconds = 10.0;
     private const int SpikeRise = 15;
 
     private sealed class Track
     {
         public readonly List<(DateTime Time, int Bpm)> Samples = new();
+        public int Count;
     }
 
     private static readonly Dictionary<byte, Track> Tracks = new();
@@ -24,10 +25,20 @@ public static class HeartRateStore
         if (!Tracks.TryGetValue(playerId, out var track)) Tracks[playerId] = track = new Track();
         var now = DateTime.UtcNow;
         track.Samples.Add((now, bpm));
+        track.Count++;
         track.Samples.RemoveAll(s => (now - s.Time).TotalSeconds > HistorySeconds);
     }
 
     public static void Clear() => Tracks.Clear();
+
+    /// <summary>BPM values of the last 20 seconds, oldest first (for the polygraph trace).</summary>
+    public static float[] History(byte playerId)
+        => Tracks.TryGetValue(playerId, out var track)
+            ? track.Samples.Select(s => (float)s.Bpm).ToArray()
+            : System.Array.Empty<float>();
+
+    /// <summary>Number of samples ever reported for this player; changes when a new value arrives.</summary>
+    public static int Version(byte playerId) => Tracks.TryGetValue(playerId, out var track) ? track.Count : 0;
 
     public static int? Get(byte playerId) => Latest(playerId)?.Bpm;
 

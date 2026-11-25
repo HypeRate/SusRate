@@ -30,14 +30,16 @@ Alternativ geht weiterhin `/hr Whoakewl` im Chat. SusRate merkt sich die ID.
 
 1. Ein zweiter PC (oder Freund) installiert SusRate genauso und gibt seine eigene ID ein.
 2. Gemeinsame private Lobby, Spiel starten, Emergency Meeting drücken.
-3. Unter jedem Namen steht ein kleines Herz, das im Takt schlägt, und der Puls. Ohne Mod oder ohne Uhr: graues Herz und `--`.
-4. Puls hochtreiben (z. B. ein paar Kniebeugen): steigt er in 10 Sekunden um 15+, wird er **fett mit `!`**.
+3. Unter jedem Namen steht eine dunkle Plakette: schlagendes Herz, Puls und rechts eine kleine grüne Puls-Kurve (Polygraph).
+   Ohne Mod oder ohne Uhr: graues Herz und „NO DATA“.
+4. Puls hochtreiben (z. B. ein paar Kniebeugen): steigt er in 10 Sekunden um 15+, wird die Plakette **rot**, die Kurve **gelb**,
+   hinter der Zahl steht ein **!** und die Plakette **zittert**.
 
 ## Was bitte zurückmelden
 
 - Screenshots: SusRate-Fenster, Herz unten links, Meeting-Bildschirm
 - Überlappt das Herz unten links etwas vom Spiel (z. B. Knöpfe)?
-- Sitzt die BPM-Zeile im Meeting gut unter dem Namen oder überlappt sie?
+- Sitzt die Plakette im Meeting gut unter dem Namen, ist sie zu groß/klein, überlappt sie etwas?
 - Bei Problemen: die Datei `BepInEx/LogOutput.log` aus dem Among-Us-Ordner
 
 ## Ohne Uhr testen

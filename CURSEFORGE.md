@@ -17,7 +17,7 @@ CurseForge ships BepInEx inside the ZIP, so players only unpack it into the game
 | License | MIT |
 | Source | link to the GitHub repository |
 | Logo | 400×400, heart + crewmate-free design (no Innersloth artwork) |
-| Screenshots | `docs/ui-preview.png`, later real in-game screenshots |
+| Screenshots | `docs/ui-preview.png`, `docs/ui-preview-meeting.png`, later real in-game screenshots |
 
 File name on upload: `SusRate v0.1.0 (x64 - Steam/Epic/MS Store)`, same pattern the big mods use.
 
@@ -34,8 +34,8 @@ Now you know who to vote for.
 ━━━━━━━━━━━━━━━━━━━━
 ❤️ A heart badge beating at your real BPM, with the change over the last seconds
 🧰 A SusRate panel in the Among Us look: enter your HypeRate ID once, done
-🕵️ Lie detector: everyone's heart rate under their name in every meeting
-⚡ Spike warning: a jump of 15+ BPM in ten seconds turns bold
+🕵️ Lie detector: in every meeting each player gets a plaque with a beating heart, the BPM and a live polygraph trace
+⚡ Spike alarm: a jump of 15+ BPM in ten seconds turns the plaque red and makes it tremble
 🔒 Privacy: switch sharing off and only you see your heart rate
 👥 Players without a watch or without SusRate simply show "-- BPM"
 

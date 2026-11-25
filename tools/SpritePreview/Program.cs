@@ -23,6 +23,13 @@ Save("dot-red", SpriteArt.Dot(32, SpriteArt.HeartRed));
 Save("dot-yellow", SpriteArt.Dot(32, SpriteArt.Rgba.Hex(0xF5C518)));
 Save("input-focus", SpriteArt.Panel(64, 16, 5, SpriteArt.Rgba.Hex(0xFFF6D6), SpriteArt.Rgba.Hex(0x1A1A1A)));
 Save("dot-grey", SpriteArt.Dot(32, SpriteArt.Grey));
+var calm = new float[] { 94, 95, 96, 95, 97, 96, 96, 95, 96, 97 };
+var spike = new float[] { 101, 102, 101, 103, 104, 109, 116, 124, 129, 131 };
+var lowish = new float[] { 80, 79, 81, 80, 78, 79, 80, 79, 79, 79 };
+Save("trace-calm", SpriteArt.Polygraph(132, 52, calm, SpriteArt.Rgba.Hex(0x4CF07A)));
+Save("trace-low", SpriteArt.Polygraph(132, 52, lowish, SpriteArt.Rgba.Hex(0x4CF07A)));
+Save("trace-spike", SpriteArt.Polygraph(132, 52, spike, SpriteArt.Rgba.Hex(0xFFD23F)));
+Save("badge-alarm", SpriteArt.Panel(96, 40, 6, SpriteArt.Rgba.Hex(0xC8102E, 235), SpriteArt.Black));
 Console.WriteLine($"Wrote sprites to {Path.GetFullPath(outDir)}");
 
 static byte[] Png(SpriteArt.Image img)

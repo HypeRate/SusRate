@@ -192,5 +192,102 @@ public static class SpriteArt
             ((x, y) => Circle(x, y, c - size * 0.1f, c + size * 0.1f, size * 0.09f), White.WithAlpha(200)));
     }
 
+    /// <summary>
+    /// Polygraph trace: the BPM history as a thick line with a soft glow on a dark strip with grid ticks.
+    /// Values are oldest first; the scale adapts (at least 20 BPM tall) so small changes still move.
+    /// Cheap enough to redraw a few times per second: one pass over the pixels, no supersampling.
+    /// </summary>
+    public static Image Polygraph(int w, int h, float[] values, Rgba line)
+    {
+        var px = new byte[w * h * 4];
+        // A small dark monitor screen with rounded corners, a thin rim and a faint grid.
+        var rr = h * 0.28f;
+        for (var x = 0; x < w; x++)
+        for (var y = 0; y < h; y++)
+        {
+            var d = RoundRect(x + 0.5f, y + 0.5f, w / 2f, h / 2f, w / 2f - 0.5f, h / 2f - 0.5f, rr);
+            if (d > 0.5f) continue;
+            var edge = Math.Clamp(0.5f - d, 0, 1);
+            var rim = d > -1.5f;
+            var grid = x % (w / 8) == 0 || y == h / 2;
+            var c = rim ? new Rgba(70, 78, 92, 255) : grid ? new Rgba(22, 34, 30, 255) : new Rgba(8, 12, 16, 255);
+            Put(px, w, x, y, c with { A = (byte)(c.A * edge * 0.92f) });
+        }
+        if (values.Length < 2) return new Image(w, h, px);
+
+        float min = float.MaxValue, max = float.MinValue;
+        foreach (var v in values) { min = MathF.Min(min, v); max = MathF.Max(max, v); }
+        var mid = (min + max) / 2;
+        var range = MathF.Max(max - min, 12f);
+        var pad = h * 0.2f;
+        float Yof(float v) => pad + (v - (mid - range / 2)) / range * (h - 2 * pad);
+
+        // Sample the polyline per column (linear interpolation between values).
+        var ys = new float[w];
+        for (var x = 0; x < w; x++)
+        {
+            var t = x / (float)(w - 1) * (values.Length - 1);
+            var i = Math.Min((int)t, values.Length - 2);
+            var f = t - i;
+            ys[x] = Yof(values[i] * (1 - f) + values[i + 1] * f);
+        }
+
+        const float core = 1.9f, glow = 5f;
+        for (var x = 0; x < w; x++)
+        {
+            // Vertical span covered by the segment to the neighbours, so steep jumps stay connected.
+            var lo = MathF.Min(ys[x], x > 0 ? (ys[x] + ys[x - 1]) / 2 : ys[x]);
+            var hi = MathF.Max(ys[x], x > 0 ? (ys[x] + ys[x - 1]) / 2 : ys[x]);
+            if (x < w - 1) { lo = MathF.Min(lo, (ys[x] + ys[x + 1]) / 2); hi = MathF.Max(hi, (ys[x] + ys[x + 1]) / 2); }
+            for (var y = 0; y < h; y++)
+            {
+                var fy = y + 0.5f;
+                var d = fy < lo ? lo - fy : fy > hi ? fy - hi : 0f;
+                var a = Math.Clamp(core + 0.5f - d, 0, 1);            // anti-aliased core
+                var g = Math.Clamp(1 - d / glow, 0, 1) * 0.35f;        // glow around it
+                var alpha = MathF.Max(a, g);
+                if (alpha <= 0) continue;
+                // Fade the oldest part in from the left, like a trace scrolling in.
+                alpha *= Math.Clamp(x / (w * 0.18f), 0.15f, 1f);
+                var white = a * 0.35f;                                 // hot white centre
+                var c = new Rgba(
+                    (byte)(line.R + (255 - line.R) * white), (byte)(line.G + (255 - line.G) * white),
+                    (byte)(line.B + (255 - line.B) * white), (byte)(alpha * 255));
+                Blend(px, w, x, y, c);
+            }
+        }
+        // Bright dot at the newest value (right end).
+        var ey = ys[w - 1];
+        for (var y = 0; y < h; y++)
+        for (var x = w - 8; x < w; x++)
+        {
+            var d = MathF.Sqrt((x + 0.5f - (w - 4)) * (x + 0.5f - (w - 4)) + (y + 0.5f - ey) * (y + 0.5f - ey));
+            var a = Math.Clamp(3.2f - d, 0, 1);
+            if (a > 0) Blend(px, w, x, y, new Rgba(255, 255, 255, (byte)(a * 255)));
+        }
+        return new Image(w, h, px);
+    }
+
+    private static void Put(byte[] px, int w, int x, int y, Rgba c)
+    {
+        var i = (y * w + x) * 4;
+        px[i] = c.R; px[i + 1] = c.G; px[i + 2] = c.B; px[i + 3] = c.A;
+    }
+
+    private static void Blend(byte[] px, int w, int x, int y, Rgba c)
+    {
+        var i = (y * w + x) * 4;
+        var sa = c.A / 255f;
+        var da = px[i + 3] / 255f;
+        var oa = sa + da * (1 - sa);
+        if (oa <= 0) return;
+        for (var k = 0; k < 3; k++)
+        {
+            var sc = k == 0 ? c.R : k == 1 ? c.G : c.B;
+            px[i + k] = (byte)MathF.Round((sc * sa + px[i + k] * da * (1 - sa)) / oa);
+        }
+        px[i + 3] = (byte)MathF.Round(oa * 255);
+    }
+
     private static Rgba WithAlpha(this Rgba c, byte a) => c with { A = a };
 }
