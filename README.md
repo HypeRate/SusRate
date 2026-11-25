@@ -1,0 +1,105 @@
+# SusRate
+
+**Your real heart rate in Among Us, powered by [HypeRate](https://www.hyperate.io/).**
+
+In every meeting you see the real heart rate of each player under their name. Someone says they were
+in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
+
+> Fan-made mod, not affiliated with Innersloth LLC. Among Us is a trademark of Innersloth LLC.
+
+## Features (MVP, version 0.1)
+
+- **Your heart rate** in the top corner, with the change over the last few seconds
+- **Lie detector in meetings:** the BPM of every player with SusRate under their name
+- **Spike:** if someone's heart rate rises by 15+ BPM within ten seconds it turns bold with `!`
+- **Privacy:** switch off sharing in the config, then only you see your heart rate
+- Players without SusRate or without a heart rate show `-- BPM` and play as usual
+
+## What you need
+
+- Among Us on PC (Steam or Epic). Phone and console versions cannot load mods.
+- [BepInEx 6 IL2CPP (win-x64, be.785)](https://builds.bepinex.dev/projects/bepinex_be): already included in the release ZIP
+- [HypeRate](https://www.hyperate.io/) on your smartwatch, phone or chest strap, and your HypeRate ID.
+  No extra program on the PC: SusRate connects to HypeRate directly.
+  (Users of [HypeRate Desktop](https://github.com/alexholzreiter/HypeRate-Desktop-V2/releases/latest)
+  can also hand the heart rate over locally, see [BRIDGE.md](BRIDGE.md).)
+- **Everyone who should see heart rates needs SusRate.** Best in a private lobby with friends.
+
+## Install
+
+1. Download `SusRate-v…-x64.zip` from [CurseForge](https://www.curseforge.com/among-us) or the
+   [latest release](../../releases/latest). BepInEx is already inside.
+2. Unpack everything into your Among Us folder, next to `Among Us.exe`
+   (Steam: right-click Among Us › Manage › Browse local files).
+3. Start Among Us; the first start takes a minute or two.
+4. In any lobby, type `/hr YOUR-HYPERATE-ID` in the chat. Only you see it, and SusRate remembers it.
+
+Already using BepInEx for other mods? Then only copy `BepInEx/plugins/SusRate.dll`.
+
+## Settings
+
+After the first start you find `BepInEx/config/io.hyperate.susrate.cfg`:
+
+| Setting | Default | |
+| --- | --- | --- |
+| `[HypeRate] DeviceId` | empty | Your HypeRate ID (set it with `/hr` in the chat) |
+| `[HypeRate] ApiKey` | empty | Developers only: your own HypeRate API key |
+| `[HeartRate] File` | `%LOCALAPPDATA%\HypeRate\SusRate\heartrate.json` | Fallback: where HypeRate Desktop writes the heart rate |
+| `[Privacy] ShareHeartRate` | `true` | Send your heart rate to the other players |
+| `[Display] ShowInHud` | `true` | Show your heart rate in the top corner |
+
+## Chat commands
+
+| Command | |
+| --- | --- |
+| `/hr abc123` | Save your HypeRate ID and connect |
+| `/hr` | Show ID, connection and current heart rate |
+| `/hr off` | Forget the ID |
+
+These messages are never sent to the other players. If your account can only use quick chat, put
+the ID into `[HypeRate] DeviceId` in the config file instead.
+
+## Test without a watch
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\fake-heartrate.ps1
+```
+
+writes a made-up heart rate around 78 BPM that jumps up every 30 seconds.
+
+## Build
+
+The build needs a HypeRate API key, which is **never committed**. Put it into
+`hyperate-api-key.txt` in the repository root (git-ignored) or into the environment variable
+`HYPERATE_API_KEY`; in GitHub Actions it comes from the repository secret `HYPERATE_API_KEY`.
+Without a key the build still works, but the direct connection is off (Desktop fallback only).
+
+```bash
+dotnet build src/SusRate/SusRate.csproj -c Release
+```
+
+The DLL lands in `src/SusRate/bin/Release/net6.0/`. With `-p:AmongUs="C:\path\to\Among Us"` it is
+copied into the game's plugin folder right away. After an Among Us update, raise the version of
+`AmongUs.GameLibs.Steam` in the `.csproj`.
+
+`tools/package.sh` builds the drop-in ZIP (BepInEx + SusRate) into `dist/`. A GitHub Action does the same
+on every push; a tag like `v0.1.0` creates a release with the ZIP and the DLL. Texts for the
+CurseForge page are in [CURSEFORGE.md](CURSEFORGE.md).
+
+## Good to know
+
+- Among Us updates can break mods until SusRate is rebuilt for the new version.
+- Whether mods with their own network messages work on the official servers is not guaranteed;
+  for stable rounds use a private lobby or your own server (e.g. [Impostor](https://github.com/Impostor/Impostor)).
+
+## Roadmap
+
+- Heartbeat replay: everyone's heart rate over the whole round at the end screen
+- Lobby options set by the host (always / only in meetings / only after the round)
+- Records: highest heart rate as Impostor, at a kill, when ejected
+- Pairing code instead of typing the ID
+- Install and update from HypeRate Desktop
+
+## License
+
+[MIT](LICENSE)

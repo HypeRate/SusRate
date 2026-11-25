@@ -1,0 +1,78 @@
+# CurseForge listing
+
+Texts and settings for https://www.curseforge.com/among-us (Mods). Upload the drop-in ZIP from
+`tools/package.sh` (or from the GitHub release), not the bare DLL: every current Among Us mod on
+CurseForge ships BepInEx inside the ZIP, so players only unpack it into the game folder.
+
+## Project settings
+
+| Field | Value |
+| --- | --- |
+| Name | SusRate – Real Heart Rate in Meetings |
+| Summary (max. ~200 chars) | See the real heart rate of every player in Among Us meetings. Who's lying? Their pulse knows. Powered by HypeRate. |
+| Main category | Miscellaneous |
+| Further categories | GUIs |
+| Game version (file) | Steam (and Epic, if offered) |
+| Release type | Beta for 0.x, Release from 1.0 |
+| License | MIT |
+| Source | link to the GitHub repository |
+| Logo | 400×400, heart + crewmate-free design (no Innersloth artwork) |
+
+File name on upload: `SusRate v0.1.0 (x64 - Steam/Epic/MS Store)`, same pattern the big mods use.
+
+## Description
+
+```
+❤️ SusRate shows the REAL heart rate of every player in Among Us, right in the meeting.
+
+Someone swears they were in Electrical, but their pulse just jumped 20 beats?
+Now you know who to vote for.
+
+━━━━━━━━━━━━━━━━━━━━
+✨ FEATURES
+━━━━━━━━━━━━━━━━━━━━
+❤️ Your real BPM in the top corner, with the change over the last seconds
+🕵️ Lie detector: everyone's heart rate under their name in every meeting
+⚡ Spike warning: a jump of 15+ BPM in ten seconds turns bold
+🔒 Privacy: switch sharing off and only you see your heart rate
+👥 Players without a watch or without SusRate simply show "-- BPM"
+
+━━━━━━━━━━━━━━━━━━━━
+🛠️ INSTALL
+━━━━━━━━━━━━━━━━━━━━
+1. Download the ZIP and copy everything into your Among Us folder (next to "Among Us.exe")
+2. Start Among Us (the first start takes a minute or two)
+3. Start HypeRate on your smartwatch or phone
+4. In any lobby type  /hr YOUR-HYPERATE-ID  in the chat. Only you see it, and SusRate remembers it.
+   That's it: no extra program on your PC.
+
+⚠️ Everyone who should see heart rates needs SusRate. Best in a private lobby with friends.
+PC only (Steam, Epic, Microsoft Store).
+
+❤️ HypeRate: https://www.hyperate.io/
+💻 Source code: [GITHUB-LINK]
+
+━━━━━━━━━━━━━━━━━━━━
+⚙️ SETTINGS
+━━━━━━━━━━━━━━━━━━━━
+Among Us\BepInEx\config\io.hyperate.susrate.cfg (created after the first start)
+• /hr YOUR-ID, /hr (status), /hr off: in the chat, only you see them
+• ShareHeartRate: send your BPM to the lobby (default: on)
+• ShowInHud: show your BPM in the top corner (default: on)
+
+━━━━━━━━━━━━━━━━━━━━
+🧩 COMPATIBILITY
+━━━━━━━━━━━━━━━━━━━━
+Among Us 2026.9.29 (x64). Works next to other BepInEx mods that do not replace the meeting screen.
+
+This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is
+not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein
+are property of Innersloth LLC. © Innersloth LLC.
+```
+
+## Upload checklist
+
+1. Raise `<Version>` in `src/SusRate/SusRate.csproj`, run `tools/package.sh`
+2. Test the ZIP once on a clean Among Us install
+3. Upload `dist/SusRate-v<version>-x64.zip` with changelog, game version "Steam"
+4. Tag `v<version>` on GitHub so the same ZIP lands in the release
