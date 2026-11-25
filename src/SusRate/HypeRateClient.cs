@@ -91,6 +91,9 @@ public static class HypeRateClient
 
                 var topic = $"hr:{deviceId}";
                 await SendAsync(ws, $"{{\"topic\":\"{topic}\",\"event\":\"phx_join\",\"payload\":{{}},\"ref\":\"1\"}}", ct);
+                // The backend accepts the key on the upgrade (401 otherwise) and may not confirm the join,
+                // so an open socket counts as connected; heart rate values follow when the device sends.
+                Status = State.Connected;
                 SusRatePlugin.Logger.LogInfo($"Connected to HypeRate, device {deviceId}");
 
                 using var heartbeatCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
