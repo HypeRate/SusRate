@@ -106,7 +106,7 @@ public static class SpriteArt
     // ── Sprites ──────────────────────────────────────────────────────────────
 
     /// <summary>Square heart sprite: black outline, red body with a darker bottom lip, white shine.</summary>
-    public static Image Heart(int size, Rgba body, Rgba shade)
+    public static Image Heart(int size, Rgba body, Rgba shade, bool shine = true)
     {
         // The unit heart spans x -0.6..0.6 and y 0..1.1; scale it so heart + outline fill the square.
         var outlinePx = size * 0.07f;
@@ -121,7 +121,7 @@ public static class SpriteArt
             ((x, y) => H(x, y) - outlinePx, Black),
             ((x, y) => H(x, y), shade),
             ((x, y) => MathF.Max(H(x, y), H(x, y - lip)), body),
-            ((x, y) => Segment(x, y, Px(-0.40f), Py(0.74f), Px(-0.30f), Py(0.88f), size * 0.045f), White));
+            ((x, y) => shine ? Segment(x, y, Px(-0.40f), Py(0.74f), Px(-0.30f), Py(0.88f), size * 0.045f) : 1f, White));
     }
 
     /// <summary>9-slice rounded rectangle: <paramref name="size"/> square, border = radius + outline.</summary>
@@ -294,29 +294,28 @@ public static class SpriteArt
     }
 
     /// <summary>
-    /// 9-slice button tile like the game's top-right buttons: black outline, light grey face that is
-    /// brighter at the top, and a darker bottom lip.
+    /// 9-slice button tile like the game's top-right buttons: thin dark outline, flat light grey face,
+    /// a slightly lighter upper half and a slightly darker bottom edge.
     /// </summary>
-    public static Image GameTile(int size, Rgba top, Rgba bottom, Rgba lip)
+    public static Image GameTile(int size, Rgba face, Rgba light, Rgba dark)
     {
         var half = size / 2f;
-        const float o = 5f, r = 9f;
         return Render(size, size,
-            ((x, y) => RoundRect(x, y, half, half, half - 1, half - 1, r), Black),
-            ((x, y) => RoundRect(x, y, half, half, half - 1 - o, half - 1 - o, r - 3), lip),
-            ((x, y) => RoundRect(x, y, half, half + 3, half - 1 - o, half - 4 - o, r - 3), bottom),
-            // Lighter upper half for the soft top-lit look of the game's buttons.
-            ((x, y) => MathF.Max(RoundRect(x, y, half, half + 3, half - 1 - o, half - 4 - o, r - 3), half + 4 - y), top));
+            ((x, y) => RoundRect(x, y, half, half, half - 1, half - 1, 6), Rgba.Hex(0x16181A)),
+            ((x, y) => RoundRect(x, y, half, half, half - 3, half - 3, 4.5f), dark),
+            ((x, y) => RoundRect(x, y, half, half + 1.5f, half - 3, half - 4.5f, 4.5f), face),
+            ((x, y) => MathF.Max(RoundRect(x, y, half, half + 1.5f, half - 3, half - 4.5f, 4.5f), half + 2 - y), light));
     }
 
-    /// <summary>9-slice dark frame around button tiles: black outline, dark grey body, lighter rim.</summary>
+    /// <summary>9-slice frame around the tiles: thin dark edge, light grey rim, dark inner well.</summary>
     public static Image GameFrame(int size)
     {
         var half = size / 2f;
         return Render(size, size,
-            ((x, y) => RoundRect(x, y, half, half, half - 1, half - 1, 14), Black),
-            ((x, y) => RoundRect(x, y, half, half, half - 5, half - 5, 11), Rgba.Hex(0x5A5F66)),
-            ((x, y) => RoundRect(x, y, half, half - 1, half - 8, half - 9, 9), Rgba.Hex(0x34383D)));
+            ((x, y) => RoundRect(x, y, half, half, half - 1, half - 1, 15), Rgba.Hex(0x16181A)),
+            ((x, y) => RoundRect(x, y, half, half, half - 3, half - 3, 13), Rgba.Hex(0x5C6065)),
+            ((x, y) => RoundRect(x, y, half, half, half - 9, half - 9, 8), Rgba.Hex(0x16181A)),
+            ((x, y) => RoundRect(x, y, half, half, half - 11, half - 11, 6), Rgba.Hex(0x25282B)));
     }
 
     private static void Put(byte[] px, int w, int x, int y, Rgba c)

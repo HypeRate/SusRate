@@ -8,6 +8,8 @@ void Save(string name, SpriteArt.Image img) => File.WriteAllBytes(Path.Combine(o
 
 Save("heart-big", SpriteArt.Heart(256, SpriteArt.HeartRed, SpriteArt.HeartShade));
 Save("heart", SpriteArt.Heart(128, SpriteArt.HeartRed, SpriteArt.HeartShade));
+Save("heart-plain", SpriteArt.Heart(128, SpriteArt.HeartRed, SpriteArt.HeartShade, shine: false));
+Save("heart-plain-grey", SpriteArt.Heart(128, SpriteArt.Grey, SpriteArt.GreyShade, shine: false));
 Save("heart-grey", SpriteArt.Heart(128, SpriteArt.Grey, SpriteArt.GreyShade));
 Save("panel", SpriteArt.Panel(96, 30, 7, SpriteArt.Rgba.Hex(0xF4F4F6), SpriteArt.Black));
 Save("header", SpriteArt.Panel(96, 30, 7, SpriteArt.HeartRed, SpriteArt.Black));
@@ -37,7 +39,7 @@ Save("strip-spike", SpriteArt.Polygraph(400, 40, spikeLong, SpriteArt.Rgba.Hex(0
 Save("glow-red", SpriteArt.Glow(96, 22, 18, SpriteArt.Rgba.Hex(0xFF2A44, 230)));
 Save("sticker", SpriteArt.Sticker(96, SpriteArt.White));
 Save("sticker-red", SpriteArt.Sticker(96, SpriteArt.Rgba.Hex(0xFFE3E7)));
-Save("game-tile", SpriteArt.GameTile(64, SpriteArt.Rgba.Hex(0xC9CED4), SpriteArt.Rgba.Hex(0x9AA1A9), SpriteArt.Rgba.Hex(0x6B727A)));
+Save("game-tile", SpriteArt.GameTile(64, SpriteArt.Rgba.Hex(0xB4B9BE), SpriteArt.Rgba.Hex(0xC6CACE), SpriteArt.Rgba.Hex(0x8C9197)));
 Save("game-frame", SpriteArt.GameFrame(64));
 Console.WriteLine($"Wrote sprites to {Path.GetFullPath(outDir)}");
 

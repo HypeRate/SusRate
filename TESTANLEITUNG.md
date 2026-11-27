@@ -23,9 +23,9 @@
 1. Pulsuhr anlegen, HypeRate auf Uhr/Handy starten.
 2. In Among Us: **Online › Spiel erstellen** (privat reicht).
 3. Nach ca. 2 Sekunden in der Lobby öffnet sich das **SusRate-Fenster** (roter Kopf mit Herz).
-   Oben rechts, links neben Sprechblase und Zahnrad, steht eine graue Kachel mit grauem Herz und „SET UP“.
+   Oben rechts, links neben Sprechblase und Zahnrad, steht eine quadratische Kachel im Stil der Spielknöpfe mit grauem Herz und „?“.
 4. Ins gelbe Feld **`Whoakewl`** tippen (Strg+V geht auch) und **CONNECT** klicken oder Enter drücken.
-5. Der Punkt wird grün: „Connected  100 BPM“. Oben rechts schlägt das Herz jetzt rot im Takt deines Pulses.
+5. Der Punkt wird grün: „Connected  100 BPM“. Oben rechts schlägt das Herz jetzt rot im Takt deines Pulses, die Zahl steht auf dem Herz.
 6. Fenster schließen: rotes X, Esc oder Klick daneben. Klick auf die Herz-Kachel oben rechts öffnet es wieder.
    Während das Fenster offen ist, ist der Hintergrund abgedunkelt; Klicks gehen nicht ans Spiel-Menü darunter.
 7. Häkchen testen: „Show my heart rate top right“ aus → Herz-Kachel verschwindet → `/hr` im Chat öffnet das Fenster wieder, Häkchen wieder an.
@@ -44,7 +44,7 @@ Alternativ geht weiterhin `/hr Whoakewl` im Chat. SusRate merkt sich die ID.
 ## Was bitte zurückmelden
 
 - Screenshots: SusRate-Fenster, Herz unten links, Meeting-Bildschirm
-- Sitzt die Herz-Kachel sauber links neben den Spielknöpfen, in Lobby **und** im laufenden Spiel?
+- Sitzt die Herz-Kachel sauber links neben den Spielknöpfen, gleich groß, in Lobby **und** im laufenden Spiel? Passt eine dreistellige Zahl?
 - Liegt das SusRate-Fenster jetzt über dem Spiel-Menü (Game Settings offen lassen und testen)?
 - Sitzen Herz, Zahl und Kurve gut unter dem Namen? Zu groß/klein, überlappt etwas? Ist der rote Schein sichtbar?
 - Bei Problemen: die Datei `SusRate\BepInEx\LogOutput.log` aus dem Among-Us-Ordner

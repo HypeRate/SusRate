@@ -5,8 +5,9 @@ namespace SusRate.UI;
 
 /// <summary>
 /// The heart tile in the top-right corner, left of the game's own buttons (chat, settings, map) and in
-/// their style: a dark frame around a light grey tile, with a heart beating at your real BPM and the
-/// number. It follows those buttons, so it sits right in the lobby and in a round. Click: SusRate panel.
+/// their style and size: a framed square tile with a big heart beating at your real BPM and the number
+/// on the heart (room for three digits). It follows those buttons, so it sits right in the lobby and in
+/// a round. Click: SusRate panel.
 /// </summary>
 internal static class HeartBadge
 {
@@ -41,20 +42,22 @@ internal static class HeartBadge
         var bpm = HeartRateSource.Current;
         if (bpm != null)
         {
-            _heart.sprite = Sprites.Heart;
+            _heart.sprite = Sprites.HeartPlain;
             _phase += Time.deltaTime * bpm.Value / 60f;
             var spiking = local != null && HeartRateStore.IsSpiking(local.PlayerId);
-            _text.text = $"{bpm}<size=48%> BPM</size>";
-            _text.color = spiking ? new Color(1f, 0.36f, 0.42f) : Color.white;
-            UiKit.SetSize(_heart, _height * 0.66f * (1f + 0.14f * UiKit.Beat(_phase)));
+            _text.text = bpm.Value.ToString();
+            _text.color = spiking ? new Color(1f, 0.85f, 0.25f) : Color.white;
+            _text.fontSize = _height * (bpm.Value >= 100 ? 3.5f : 4.1f);
+            UiKit.SetSize(_heart, _height * 0.9f * (1f + 0.1f * UiKit.Beat(_phase)));
         }
         else
         {
-            _heart.sprite = Sprites.HeartGrey;
+            _heart.sprite = Sprites.HeartPlainGrey;
             _phase += Time.deltaTime * 0.25f;
-            _text.text = $"<size=58%>{Hint()}</size>";
+            _text.text = Hint();
             _text.color = Color.white;
-            UiKit.SetSize(_heart, _height * 0.66f * (1f + 0.05f * Mathf.Sin(_phase * Mathf.PI * 2)));
+            _text.fontSize = _height * 3.6f;
+            UiKit.SetSize(_heart, _height * 0.9f * (1f + 0.04f * Mathf.Sin(_phase * Mathf.PI * 2)));
         }
 
         var hovered = UiKit.Hit(_frame, UiKit.Mouse(hud.UICamera));
@@ -64,10 +67,8 @@ internal static class HeartBadge
 
     private static string Hint() => HypeRateClient.Status switch
     {
-        HypeRateClient.State.NoDeviceId => "SET UP",
+        HypeRateClient.State.NoDeviceId or HypeRateClient.State.Rejected or HypeRateClient.State.NoApiKey => "?",
         HypeRateClient.State.Connecting or HypeRateClient.State.Reconnecting => "...",
-        HypeRateClient.State.Rejected => "CHECK ID",
-        HypeRateClient.State.NoApiKey => "NO KEY",
         _ => "--",
     };
 
@@ -96,8 +97,8 @@ internal static class HeartBadge
         float height, right, centerY;
         if (leftmost is { } lb)
         {
-            height = lb.size.y;
-            right = lb.min.x - height * 0.5f;    // room for both frames
+            height = lb.size.y;                  // the game's tiles are square: same size as ours
+            right = lb.min.x - height * 0.43f;   // their frame rim + the gap between frames
             centerY = lb.center.y;
         }
         else
@@ -118,17 +119,16 @@ internal static class HeartBadge
         _anchor = new Vector3(right - width / 2 - Pad, centerY, hud.transform.position.z - 5f);
     }
 
-    private static float Pad => _height * 0.2f;
-    private static float TileWidth => _height * 2.3f;
+    private static float Pad => _height * 0.26f;
+    private static float TileWidth => _height;
 
     private static void Resize()
     {
         var w = TileWidth;
         _frame.size = new Vector2(w + 2 * Pad, _height + 2 * Pad);
         _tile.size = new Vector2(w, _height);
-        _heart.transform.localPosition = new Vector3(-w / 2 + _height * 0.48f, _height * 0.02f, -0.02f);
-        _text.transform.localPosition = new Vector3(-w / 2 + _height * 0.9f, _height * 0.03f, -0.03f);
-        _text.fontSize = _height * 5.6f;
+        _heart.transform.localPosition = new Vector3(0, -_height * 0.01f, -0.02f);
+        _text.transform.localPosition = new Vector3(0, _height * 0.06f, -0.03f);
         _text.rectTransform.sizeDelta = new Vector2(w, _height);
     }
 
@@ -139,7 +139,7 @@ internal static class HeartBadge
         _frame = UiKit.Sliced("Frame", t, Sprites.GameFrame, 0, 0, 1, 1, 0);
         _tile = UiKit.Sliced("Tile", t, Sprites.GameTile, 0, 0, 1, 1, 1);
         _heart = UiKit.Icon("Heart", t, Sprites.HeartGrey, 0, 0, 0.3f, 3);
-        _text = UiKit.Text("Bpm", t, 0, 0, 3f, TextAlignmentOptions.Left, Color.white, true, 3, 1f);
+        _text = UiKit.Text("Bpm", t, 0, 0, 3f, TextAlignmentOptions.Center, Color.white, true, 3, 1f);
         Resize();
     }
 }
