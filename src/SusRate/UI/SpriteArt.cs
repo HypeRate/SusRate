@@ -294,28 +294,32 @@ public static class SpriteArt
     }
 
     /// <summary>
-    /// 9-slice button tile like the game's top-right buttons: thin dark outline, flat light grey face,
-    /// a slightly lighter upper half and a slightly darker bottom edge.
+    /// 9-slice button tile like the game's top-right buttons (measured from a screenshot): no black
+    /// outline, just a soft grey edge, a flat light grey face and a slightly darker bottom edge.
     /// </summary>
     public static Image GameTile(int size, Rgba face, Rgba light, Rgba dark)
     {
         var half = size / 2f;
         return Render(size, size,
-            ((x, y) => RoundRect(x, y, half, half, half - 1, half - 1, 6), Rgba.Hex(0x16181A)),
-            ((x, y) => RoundRect(x, y, half, half, half - 3, half - 3, 4.5f), dark),
-            ((x, y) => RoundRect(x, y, half, half + 1.5f, half - 3, half - 4.5f, 4.5f), face),
-            ((x, y) => MathF.Max(RoundRect(x, y, half, half + 1.5f, half - 3, half - 4.5f, 4.5f), half + 2 - y), light));
+            ((x, y) => RoundRect(x, y, half, half, half - 0.5f, half - 0.5f, 4), Rgba.Hex(0x7F8388)),
+            ((x, y) => RoundRect(x, y, half, half, half - 1.5f, half - 1.5f, 3), dark),
+            ((x, y) => RoundRect(x, y, half, half + 1, half - 1.5f, half - 2.5f, 3), face),
+            ((x, y) => MathF.Max(RoundRect(x, y, half, half + 1, half - 1.5f, half - 2.5f, 3), half + 6 - y), light));
     }
 
-    /// <summary>9-slice frame around the tiles: thin dark edge, light grey rim, dark inner well.</summary>
+    /// <summary>
+    /// 9-slice frame around the tiles, measured from the game: thin dark outer edge, a wide grey rim
+    /// (13 px at 96 px), a thin black line and a dark inner well.
+    /// </summary>
     public static Image GameFrame(int size)
     {
         var half = size / 2f;
         return Render(size, size,
-            ((x, y) => RoundRect(x, y, half, half, half - 1, half - 1, 15), Rgba.Hex(0x16181A)),
-            ((x, y) => RoundRect(x, y, half, half, half - 3, half - 3, 13), Rgba.Hex(0x5C6065)),
-            ((x, y) => RoundRect(x, y, half, half, half - 9, half - 9, 8), Rgba.Hex(0x16181A)),
-            ((x, y) => RoundRect(x, y, half, half, half - 11, half - 11, 6), Rgba.Hex(0x25282B)));
+            ((x, y) => RoundRect(x, y, half, half, half - 0.5f, half - 0.5f, 15), Rgba.Hex(0x1C1F22)),
+            ((x, y) => RoundRect(x, y, half, half, half - 2, half - 2, 13.5f), Rgba.Hex(0x5B6065)),
+            ((x, y) => MathF.Max(RoundRect(x, y, half, half, half - 2, half - 2, 13.5f), size - 9 - y), Rgba.Hex(0x666B70)),
+            ((x, y) => RoundRect(x, y, half, half, half - 14.5f, half - 14.5f, 5), Rgba.Hex(0x0E0F10)),
+            ((x, y) => RoundRect(x, y, half, half, half - 16.5f, half - 16.5f, 4), Rgba.Hex(0x222528)));
     }
 
     private static void Put(byte[] px, int w, int x, int y, Rgba c)

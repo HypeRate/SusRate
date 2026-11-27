@@ -98,7 +98,7 @@ internal static class HeartBadge
         if (leftmost is { } lb)
         {
             height = lb.size.y;                  // the game's tiles are square: same size as ours
-            right = lb.min.x - height * 0.43f;   // their frame rim + the gap between frames
+            right = lb.min.x - height * 0.5f;    // their frame rim + the gap between frames
             centerY = lb.center.y;
         }
         else
@@ -119,7 +119,8 @@ internal static class HeartBadge
         _anchor = new Vector3(right - width / 2 - Pad, centerY, hud.transform.position.z - 5f);
     }
 
-    private static float Pad => _height * 0.26f;
+    // Frame rim + dark well around the tile: 28.5 px of the frame sprite at 200 px per unit, plus the well margin.
+    private static float Pad => _height * 0.28f;
     private static float TileWidth => _height;
 
     private static void Resize()
