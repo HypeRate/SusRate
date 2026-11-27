@@ -9,7 +9,12 @@
 2. **Among-Us-Ordner öffnen:** Steam › Rechtsklick auf Among Us › Verwalten › Lokale Dateien durchsuchen.
    Tipp: Vorher den ganzen Ordner kopieren (z. B. „Among Us Modded“), dann bleibt das Original sauber.
 3. **Alles aus dem ZIP in diesen Ordner kopieren**, direkt neben `Among Us.exe`.
-   Danach liegen dort u. a. `BepInEx/`, `dotnet/`, `winhttp.dll`, `doorstop_config.ini`.
+   Das sind nur drei Dinge: der Ordner **`SusRate`**, `winhttp.dll` und `doorstop_config.ini`.
+   (Die beiden Dateien muss der Loader direkt neben dem Spiel finden, alles andere steckt im Ordner.)
+
+   **Update von der ersten Testversion:** vorher im Among-Us-Ordner löschen:
+   `BepInEx`, `dotnet`, `.doorstop_version`, `changelog.txt`, `SusRate-INSTALL.txt`, `SusRate-LICENSE.txt`
+   sowie das ZIP und den entpackten Ordner `SusRate-v0.1.0-x64`. Deine ID musst du danach einmal neu eingeben.
 4. **Among Us starten** (bei Kopie: `Among Us.exe` im kopierten Ordner per Doppelklick).
    Der erste Start dauert 1–2 Minuten, ein schwarzes Konsolenfenster öffnet sich. Das ist normal.
 
@@ -18,11 +23,12 @@
 1. Pulsuhr anlegen, HypeRate auf Uhr/Handy starten.
 2. In Among Us: **Online › Spiel erstellen** (privat reicht).
 3. Nach ca. 2 Sekunden in der Lobby öffnet sich das **SusRate-Fenster** (roter Kopf mit Herz).
-   Unten links steht ein graues Herz mit „SET UP“.
+   Oben rechts, links neben Sprechblase und Zahnrad, steht eine graue Kachel mit grauem Herz und „SET UP“.
 4. Ins gelbe Feld **`Whoakewl`** tippen (Strg+V geht auch) und **CONNECT** klicken oder Enter drücken.
-5. Der Punkt wird grün: „Connected  100 BPM“. Unten links schlägt das Herz jetzt rot im Takt deines Pulses.
-6. Fenster schließen: rotes X, Esc oder Klick daneben. Klick aufs Herz unten links öffnet es wieder.
-7. Häkchen testen: „Show the heart badge on screen“ aus → Herz unten links verschwindet → `/hr` im Chat öffnet das Fenster wieder, Häkchen wieder an.
+5. Der Punkt wird grün: „Connected  100 BPM“. Oben rechts schlägt das Herz jetzt rot im Takt deines Pulses.
+6. Fenster schließen: rotes X, Esc oder Klick daneben. Klick auf die Herz-Kachel oben rechts öffnet es wieder.
+   Während das Fenster offen ist, ist der Hintergrund abgedunkelt; Klicks gehen nicht ans Spiel-Menü darunter.
+7. Häkchen testen: „Show my heart rate top right“ aus → Herz-Kachel verschwindet → `/hr` im Chat öffnet das Fenster wieder, Häkchen wieder an.
 
 Alternativ geht weiterhin `/hr Whoakewl` im Chat. SusRate merkt sich die ID.
 
@@ -38,9 +44,10 @@ Alternativ geht weiterhin `/hr Whoakewl` im Chat. SusRate merkt sich die ID.
 ## Was bitte zurückmelden
 
 - Screenshots: SusRate-Fenster, Herz unten links, Meeting-Bildschirm
-- Überlappt das Herz unten links etwas vom Spiel (z. B. Knöpfe)?
+- Sitzt die Herz-Kachel sauber links neben den Spielknöpfen, in Lobby **und** im laufenden Spiel?
+- Liegt das SusRate-Fenster jetzt über dem Spiel-Menü (Game Settings offen lassen und testen)?
 - Sitzen Herz, Zahl und Kurve gut unter dem Namen? Zu groß/klein, überlappt etwas? Ist der rote Schein sichtbar?
-- Bei Problemen: die Datei `BepInEx/LogOutput.log` aus dem Among-Us-Ordner
+- Bei Problemen: die Datei `SusRate\BepInEx\LogOutput.log` aus dem Among-Us-Ordner
 
 ## Ohne Uhr testen
 
@@ -49,4 +56,4 @@ Im Among-Us-Ordner nichts eingeben, stattdessen in PowerShell:
 
 ## Wieder entfernen
 
-Im Among-Us-Ordner löschen: `BepInEx`, `dotnet`, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`.
+Im Among-Us-Ordner löschen: den Ordner `SusRate`, `winhttp.dll` und `doorstop_config.ini`.

@@ -195,6 +195,32 @@ internal static class SettingsPanel
         };
     }
 
+    /// <summary>
+    /// Darkens the screen behind the panel and catches clicks, so buttons of the game's own menus
+    /// underneath do not react while the panel is open.
+    /// </summary>
+    private static void BuildBackdrop(Transform parent)
+    {
+        var go = UiKit.Child("Backdrop", parent, 0, 0, 0.05f);
+        go.SetActive(false); // set everything up before the button's Awake runs
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = Sprites.Dim;
+        sr.drawMode = SpriteDrawMode.Sliced;
+        sr.size = new Vector2(40f, 20f);
+        sr.sortingLayerID = UiKit.TopLayer;
+        sr.sortingOrder = UiKit.BaseOrder + 5;
+
+        var collider = go.AddComponent<BoxCollider2D>();
+        collider.size = new Vector2(40f, 20f);
+        var button = go.AddComponent<PassiveButton>();
+        button.OnClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+        button.OnMouseOver = new UnityEngine.Events.UnityEvent();
+        button.OnMouseOut = new UnityEngine.Events.UnityEvent();
+        button.Colliders = new Collider2D[] { collider };
+        button.ClickMask = null;
+        go.SetActive(true);
+    }
+
     private static void Build(HudManager hud)
     {
         _root = UiKit.Child("SusRatePanel", hud.transform, 0, 0, -20f);
@@ -203,6 +229,7 @@ internal static class SettingsPanel
         const float left = -W / 2 + 0.35f;
         const float top = H / 2;
 
+        BuildBackdrop(t);
         _bg = UiKit.Sliced("Panel", t, Sprites.Panel, 0, 0, W, H, 10);
         UiKit.Sliced("Header", t, Sprites.Header, 0, top - 0.45f, W, 0.9f, 11);
         _titleHeart = UiKit.Icon("TitleHeart", t, Sprites.Heart, -1.05f, top - 0.45f, 0.62f, 13);
@@ -227,7 +254,7 @@ internal static class SettingsPanel
         _shareText.text = "Share my heart rate with the lobby";
         _badgeBox = UiKit.Icon("BadgeBox", t, Sprites.CheckOn, left + 0.14f, -1.3f, 0.4f, 12);
         _badgeText = UiKit.Text("BadgeText", t, left + 0.46f, -1.3f, 2.1f, TextAlignmentOptions.Left, dark, false, 12, 3.9f);
-        _badgeText.text = "Show the heart badge on screen";
+        _badgeText.text = "Show my heart rate top right";
 
         UiKit.Text("Footer", t, W / 2 - 0.3f, -H / 2 + 0.2f, 1.5f, TextAlignmentOptions.Right, new Color(0.55f, 0.57f, 0.62f), false, 12, 3f)
             .text = "powered by HypeRate  ·  /hr in chat works too";

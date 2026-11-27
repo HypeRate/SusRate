@@ -6,7 +6,23 @@ namespace SusRate.UI;
 /// <summary>Small helpers to build world-space UI the way Among Us does: SpriteRenderers + TextMeshPro.</summary>
 internal static class UiKit
 {
-    public const int BaseOrder = 600; // above the game's HUD
+    public const int BaseOrder = 30000; // far above the game's own UI (max is 32767)
+
+    private static int? _topLayer;
+
+    /// <summary>The front-most sorting layer, so SusRate draws over the game's menus.</summary>
+    public static int TopLayer
+    {
+        get
+        {
+            if (_topLayer == null)
+            {
+                var layers = SortingLayer.layers;
+                _topLayer = layers.Length > 0 ? layers[layers.Length - 1].id : 0;
+            }
+            return _topLayer.Value;
+        }
+    }
 
     private static TMP_FontAsset? _font;
     private static Material? _fontMaterial;
@@ -26,6 +42,7 @@ internal static class UiKit
         sr.sprite = sprite;
         sr.drawMode = SpriteDrawMode.Sliced;
         sr.size = new Vector2(w, h);
+        sr.sortingLayerID = TopLayer;
         sr.sortingOrder = BaseOrder + order;
         return sr;
     }
@@ -34,6 +51,7 @@ internal static class UiKit
     {
         var sr = Child(name, parent, x, y).AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
+        sr.sortingLayerID = TopLayer;
         sr.sortingOrder = BaseOrder + order;
         SetSize(sr, size);
         return sr;
@@ -57,6 +75,7 @@ internal static class UiKit
         text.color = color;
         text.enableWordWrapping = false;
         text.overflowMode = TextOverflowModes.Overflow;
+        text.sortingLayerID = TopLayer;
         text.sortingOrder = BaseOrder + order;
         text.outlineColor = new Color32(0, 0, 0, 255);
         text.outlineWidth = outline ? 0.22f : 0f;

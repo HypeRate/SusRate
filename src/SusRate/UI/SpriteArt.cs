@@ -293,6 +293,32 @@ public static class SpriteArt
             ((x, y) => Circle(x, y, c, c, c - 1 - size * 0.08f), fill));
     }
 
+    /// <summary>
+    /// 9-slice button tile like the game's top-right buttons: black outline, light grey face that is
+    /// brighter at the top, and a darker bottom lip.
+    /// </summary>
+    public static Image GameTile(int size, Rgba top, Rgba bottom, Rgba lip)
+    {
+        var half = size / 2f;
+        const float o = 5f, r = 9f;
+        return Render(size, size,
+            ((x, y) => RoundRect(x, y, half, half, half - 1, half - 1, r), Black),
+            ((x, y) => RoundRect(x, y, half, half, half - 1 - o, half - 1 - o, r - 3), lip),
+            ((x, y) => RoundRect(x, y, half, half + 3, half - 1 - o, half - 4 - o, r - 3), bottom),
+            // Lighter upper half for the soft top-lit look of the game's buttons.
+            ((x, y) => MathF.Max(RoundRect(x, y, half, half + 3, half - 1 - o, half - 4 - o, r - 3), half + 4 - y), top));
+    }
+
+    /// <summary>9-slice dark frame around button tiles: black outline, dark grey body, lighter rim.</summary>
+    public static Image GameFrame(int size)
+    {
+        var half = size / 2f;
+        return Render(size, size,
+            ((x, y) => RoundRect(x, y, half, half, half - 1, half - 1, 14), Black),
+            ((x, y) => RoundRect(x, y, half, half, half - 5, half - 5, 11), Rgba.Hex(0x5A5F66)),
+            ((x, y) => RoundRect(x, y, half, half - 1, half - 8, half - 9, 9), Rgba.Hex(0x34383D)));
+    }
+
     private static void Put(byte[] px, int w, int x, int y, Rgba c)
     {
         var i = (y * w + x) * 4;

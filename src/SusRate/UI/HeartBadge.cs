@@ -4,19 +4,22 @@ using UnityEngine;
 namespace SusRate.UI;
 
 /// <summary>
-/// The heart badge in the bottom-left corner: a pulsing heart beating at your real BPM.
-/// Click it to open the SusRate panel.
+/// The heart tile in the top-right corner, left of the game's own buttons (chat, settings, map) and in
+/// their style: a dark frame around a light grey tile, with a heart beating at your real BPM and the
+/// number. It follows those buttons, so it sits right in the lobby and in a round. Click: SusRate panel.
 /// </summary>
 internal static class HeartBadge
 {
-    private const float Width = 2.15f;
-    private const float Height = 0.74f;
-
     private static GameObject? _root;
-    private static SpriteRenderer _bg = null!;
+    private static SpriteRenderer _frame = null!;
+    private static SpriteRenderer _tile = null!;
     private static SpriteRenderer _heart = null!;
     private static TextMeshPro _text = null!;
     private static float _phase;
+
+    private static float _nextLayout;
+    private static Vector3 _anchor;   // world position of the tile centre
+    private static float _height = 0.45f;
 
     public static void Update(HudManager hud)
     {
@@ -27,10 +30,12 @@ internal static class HeartBadge
         if (root.activeSelf != show) root.SetActive(show);
         if (!show) return;
 
-        var cam = hud.UICamera;
-        var corner = cam.ViewportToWorldPoint(Vector3.zero);
-        root.transform.position = new Vector3(corner.x + 0.25f + Width / 2, corner.y + 0.3f + Height / 2,
-            hud.transform.position.z - 5f);
+        if (Time.time >= _nextLayout)
+        {
+            _nextLayout = Time.time + 0.5f;
+            Layout(hud);
+        }
+        root.transform.position = _anchor;
 
         var local = PlayerControl.LocalPlayer;
         var bpm = HeartRateSource.Current;
@@ -39,48 +44,102 @@ internal static class HeartBadge
             _heart.sprite = Sprites.Heart;
             _phase += Time.deltaTime * bpm.Value / 60f;
             var spiking = local != null && HeartRateStore.IsSpiking(local.PlayerId);
-            var trend = local != null ? HeartRateStore.Trend(local.PlayerId) : 0;
-            _text.text = $"{bpm}<size=50%> BPM</size>{TrendArrow(trend)}";
-            _text.color = spiking ? new Color(1f, 0.42f, 0.47f) : Color.white;
-            UiKit.SetSize(_heart, 0.56f * (1f + 0.14f * UiKit.Beat(_phase)));
+            _text.text = $"{bpm}<size=48%> BPM</size>";
+            _text.color = spiking ? new Color(1f, 0.36f, 0.42f) : Color.white;
+            UiKit.SetSize(_heart, _height * 0.66f * (1f + 0.14f * UiKit.Beat(_phase)));
         }
         else
         {
             _heart.sprite = Sprites.HeartGrey;
-            _phase += Time.deltaTime * 0.25f; // slow "breathing" while waiting
-            _text.text = $"<size=62%>{Hint()}</size>";
-            _text.color = new Color(0.85f, 0.87f, 0.9f);
-            UiKit.SetSize(_heart, 0.56f * (1f + 0.05f * Mathf.Sin(_phase * Mathf.PI * 2)));
+            _phase += Time.deltaTime * 0.25f;
+            _text.text = $"<size=58%>{Hint()}</size>";
+            _text.color = Color.white;
+            UiKit.SetSize(_heart, _height * 0.66f * (1f + 0.05f * Mathf.Sin(_phase * Mathf.PI * 2)));
         }
 
-        var hovered = UiKit.Hit(_bg, UiKit.Mouse(cam));
-        root.transform.localScale = Vector3.one * (hovered ? 1.05f : 1f);
-        if (hovered && UnityEngine.Input.GetMouseButtonDown(0) && MeetingHud.Instance == null)
-            SettingsPanel.Toggle(hud);
+        var hovered = UiKit.Hit(_frame, UiKit.Mouse(hud.UICamera));
+        _tile.sprite = hovered ? Sprites.GameTileHover : Sprites.GameTile;
+        if (hovered && UnityEngine.Input.GetMouseButtonDown(0)) SettingsPanel.Toggle(hud);
     }
 
     private static string Hint() => HypeRateClient.Status switch
     {
         HypeRateClient.State.NoDeviceId => "SET UP",
-        HypeRateClient.State.Connecting or HypeRateClient.State.Reconnecting => "CONNECTING",
+        HypeRateClient.State.Connecting or HypeRateClient.State.Reconnecting => "...",
         HypeRateClient.State.Rejected => "CHECK ID",
         HypeRateClient.State.NoApiKey => "NO KEY",
-        _ => "NO WATCH",
+        _ => "--",
     };
 
-    private static string TrendArrow(int delta) => delta switch
+    /// <summary>Finds the leftmost of the game's top-right buttons and sits just left of it, same height.</summary>
+    private static void Layout(HudManager hud)
     {
-        >= 3 => $" <size=45%><color=#FF9A4D>+{delta}</color></size>",
-        <= -3 => $" <size=45%><color=#5BE38A>{delta}</color></size>",
-        _ => string.Empty,
-    };
+        Bounds? leftmost = null;
+        void Consider(GameObject? go)
+        {
+            if (go == null || !go.activeInHierarchy) return;
+            Bounds? b = null;
+            foreach (var sr in go.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (sr == null || !sr.enabled || sr.sprite == null) continue;
+                if (b == null) b = sr.bounds;
+                else { var u = b.Value; u.Encapsulate(sr.bounds); b = u; }
+            }
+            if (b == null || b.Value.size.y < 0.1f || b.Value.size.y > 1.5f) return;
+            if (leftmost == null || b.Value.min.x < leftmost.Value.min.x) leftmost = b;
+        }
+        Consider(hud.Chat != null && hud.Chat.chatButton != null ? hud.Chat.chatButton.gameObject : null);
+        Consider(hud.SettingsButton);
+        Consider(hud.MapButton != null ? hud.MapButton.gameObject : null);
+        Consider(hud.MatchInfoButton != null ? hud.MatchInfoButton.gameObject : null);
+
+        float height, right, centerY;
+        if (leftmost is { } lb)
+        {
+            height = lb.size.y;
+            right = lb.min.x - height * 0.5f;    // room for both frames
+            centerY = lb.center.y;
+        }
+        else
+        {
+            var cam = hud.UICamera;
+            var corner = cam.ViewportToWorldPoint(new Vector3(1, 1, 0));
+            height = 0.45f;
+            right = corner.x - 1.6f;
+            centerY = corner.y - 0.45f;
+        }
+
+        if (Mathf.Abs(height - _height) > 0.01f)
+        {
+            _height = height;
+            Resize();
+        }
+        var width = TileWidth;
+        _anchor = new Vector3(right - width / 2 - Pad, centerY, hud.transform.position.z - 5f);
+    }
+
+    private static float Pad => _height * 0.2f;
+    private static float TileWidth => _height * 2.3f;
+
+    private static void Resize()
+    {
+        var w = TileWidth;
+        _frame.size = new Vector2(w + 2 * Pad, _height + 2 * Pad);
+        _tile.size = new Vector2(w, _height);
+        _heart.transform.localPosition = new Vector3(-w / 2 + _height * 0.48f, _height * 0.02f, -0.02f);
+        _text.transform.localPosition = new Vector3(-w / 2 + _height * 0.9f, _height * 0.03f, -0.03f);
+        _text.fontSize = _height * 5.6f;
+        _text.rectTransform.sizeDelta = new Vector2(w, _height);
+    }
 
     private static void Build(HudManager hud)
     {
         _root = UiKit.Child("SusRateBadge", hud.transform, 0, 0, -5f);
         var t = _root.transform;
-        _bg = UiKit.Sliced("Background", t, Sprites.Badge, 0, 0, Width, Height, 0);
-        _heart = UiKit.Icon("Heart", t, Sprites.HeartGrey, -Width / 2 + 0.42f, 0.01f, 0.56f, 2);
-        _text = UiKit.Text("Bpm", t, -Width / 2 + 0.78f, 0.02f, 3.4f, TextAlignmentOptions.Left, Color.white, true, 3, 1.6f);
+        _frame = UiKit.Sliced("Frame", t, Sprites.GameFrame, 0, 0, 1, 1, 0);
+        _tile = UiKit.Sliced("Tile", t, Sprites.GameTile, 0, 0, 1, 1, 1);
+        _heart = UiKit.Icon("Heart", t, Sprites.HeartGrey, 0, 0, 0.3f, 3);
+        _text = UiKit.Text("Bpm", t, 0, 0, 3f, TextAlignmentOptions.Left, Color.white, true, 3, 1f);
+        Resize();
     }
 }

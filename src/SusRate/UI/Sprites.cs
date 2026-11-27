@@ -14,6 +14,10 @@ internal static class Sprites
     public static Sprite Header => Sliced("header", () => SpriteArt.Panel(96, 30, 7, HeartRed, Black), 37, 150);
     public static Sprite Badge => Sliced("badge", () => SpriteArt.Panel(96, 40, 6, Rgba.Hex(0x14161B, 215), Black), 46, 128);
     public static Sprite GlowRed => Sliced("glow-red", () => SpriteArt.Glow(96, 22, 18, Rgba.Hex(0xFF2A44, 230)), 40, 160);
+    public static Sprite GameTile => Sliced("game-tile", () => SpriteArt.GameTile(64, Rgba.Hex(0xC9CED4), Rgba.Hex(0x9AA1A9), Rgba.Hex(0x6B727A)), 18, 150);
+    public static Sprite GameTileHover => Sliced("game-tile-hover", () => SpriteArt.GameTile(64, Rgba.Hex(0xE3E7EB), Rgba.Hex(0xB4BAC1), Rgba.Hex(0x7C838B)), 18, 150);
+    public static Sprite GameFrame => Sliced("game-frame", () => SpriteArt.GameFrame(64), 22, 150);
+    public static Sprite Dim => Sliced("dim", () => SpriteArt.Panel(16, 1, 0, Rgba.Hex(0x000000, 140), Rgba.Hex(0x000000, 140)), 0, 16);
     public static Sprite Input => Sliced("input", () => SpriteArt.Panel(64, 16, 5, White, Black), 22, 120);
     public static Sprite InputFocused => Sliced("input-focus", () => SpriteArt.Panel(64, 16, 5, Rgba.Hex(0xFFF6D6), Rgba.Hex(0x1A1A1A)), 22, 120);
     public static Sprite GreenButton => Sliced("btn-green", () => SpriteArt.Button(64, 18, 5, Green, Rgba.Hex(0x23843A)), 24, 120);

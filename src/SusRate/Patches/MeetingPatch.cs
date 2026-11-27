@@ -118,9 +118,10 @@ internal static class MeetingPatch
         var rect = name.rectTransform.rect;
         var x0 = rect.xMin;
         var order = name.sortingOrder + 1;
+        var layer = name.sortingLayerID;
         var d = new Detector { Root = t, HeartSize = line * 0.78f };
 
-        d.Heart = Sprite("Heart", t, Sprites.HeartGrey, x0 + line * 0.42f, 0, order);
+        d.Heart = Sprite("Heart", t, Sprites.HeartGrey, x0 + line * 0.42f, 0, layer, order);
         UiKit.SetSize(d.Heart, d.HeartSize);
 
         var textGo = new GameObject("Bpm");
@@ -135,6 +136,7 @@ internal static class MeetingPatch
         text.alignment = TextAlignmentOptions.Left;
         text.enableWordWrapping = false;
         text.color = Color.white;
+        text.sortingLayerID = layer;
         text.sortingOrder = order;
         text.rectTransform.pivot = new Vector2(0f, 0.5f);
         text.rectTransform.sizeDelta = new Vector2(rect.width * 0.5f, line);
@@ -143,7 +145,7 @@ internal static class MeetingPatch
         // Thin trace on the right part of the plate, no background: it is drawn on the plate itself.
         var traceSprite = Sprites.NewTrace(200, 40);
         d.TraceSprite = traceSprite;
-        d.Trace = Sprite("Trace", t, traceSprite, rect.xMin + rect.width * 0.72f, 0, order);
+        d.Trace = Sprite("Trace", t, traceSprite, rect.xMin + rect.width * 0.72f, 0, layer, order);
         var traceWidth = rect.width * 0.42f;
         d.Trace.transform.localScale = new Vector3(traceWidth / 2f, line * 0.72f / 0.4f, 1f); // sprite is 2 × 0.4 units
 
@@ -151,7 +153,7 @@ internal static class MeetingPatch
         return d;
     }
 
-    private static SpriteRenderer Sprite(string name, Transform parent, Sprite sprite, float x, float y, int order)
+    private static SpriteRenderer Sprite(string name, Transform parent, Sprite sprite, float x, float y, int layer, int order)
     {
         var go = new GameObject(name);
         go.layer = parent.gameObject.layer;
@@ -159,6 +161,7 @@ internal static class MeetingPatch
         go.transform.localPosition = new Vector3(x, y, -0.01f);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
+        sr.sortingLayerID = layer;
         sr.sortingOrder = order;
         return sr;
     }
@@ -180,6 +183,7 @@ internal static class MeetingPatch
         sr.drawMode = SpriteDrawMode.Sliced;
         const float pad = 0.22f; // world units around the plate
         sr.size = new Vector2((b.size.x + 2 * pad) / scale.x, (b.size.y + 2 * pad) / scale.y);
+        sr.sortingLayerID = bg.sortingLayerID;
         sr.sortingOrder = bg.sortingOrder - 1;
         go.SetActive(false);
         return sr;

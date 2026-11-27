@@ -32,7 +32,7 @@ Now you know who to vote for.
 ━━━━━━━━━━━━━━━━━━━━
 ✨ FEATURES
 ━━━━━━━━━━━━━━━━━━━━
-❤️ A heart badge beating at your real BPM, with the change over the last seconds
+❤️ A heart tile next to the chat button, beating at your real BPM
 🧰 A SusRate panel in the Among Us look: enter your HypeRate ID once, done
 🕵️ Lie detector: in every meeting each name plate shows a beating heart, the BPM and a live polygraph trace
 ⚡ Spike alarm: a jump of 15+ BPM in ten seconds turns it red and makes the plate glow
@@ -42,7 +42,8 @@ Now you know who to vote for.
 ━━━━━━━━━━━━━━━━━━━━
 🛠️ INSTALL
 ━━━━━━━━━━━━━━━━━━━━
-1. Download the ZIP and copy everything into your Among Us folder (next to "Among Us.exe")
+1. Download the ZIP and copy everything into your Among Us folder (next to "Among Us.exe"):
+   one SusRate folder plus winhttp.dll and doorstop_config.ini
 2. Start Among Us (the first start takes a minute or two)
 3. Start HypeRate on your smartwatch or phone
 4. In the first lobby the SusRate panel pops up: enter your HypeRate ID, click CONNECT.
@@ -57,7 +58,8 @@ PC only (Steam, Epic, Microsoft Store).
 ━━━━━━━━━━━━━━━━━━━━
 ⚙️ SETTINGS
 ━━━━━━━━━━━━━━━━━━━━
-Among Us\BepInEx\config\io.hyperate.susrate.cfg (created after the first start)
+Among Us\SusRate\BepInEx\config\io.hyperate.susrate.cfg (created after the first start)
+Uninstall: delete the SusRate folder, winhttp.dll and doorstop_config.ini
 • /hr YOUR-ID, /hr (status), /hr off: in the chat, only you see them
 • ShareHeartRate: send your BPM to the lobby (default: on)
 • ShowInHud: show your BPM in the top corner (default: on)

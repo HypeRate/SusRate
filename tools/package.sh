@@ -17,11 +17,24 @@ dotnet build src/SusRate/SusRate.csproj -c Release
 rm -rf "$WORK" "$OUT"
 mkdir -p "$WORK/pkg" dist
 curl -fsSL "$BEPINEX_URL" -o "$WORK/bepinex.zip"
-unzip -q "$WORK/bepinex.zip" -d "$WORK/pkg"
-mkdir -p "$WORK/pkg/BepInEx/plugins"
-cp src/SusRate/bin/Release/net6.0/SusRate.dll "$WORK/pkg/BepInEx/plugins/"
-cp packaging/INSTALL.txt "$WORK/pkg/SusRate-INSTALL.txt"
-cp LICENSE "$WORK/pkg/SusRate-LICENSE.txt"
+unzip -q "$WORK/bepinex.zip" -d "$WORK/raw"
+
+# Layout in the game folder: only the loader (winhttp.dll + doorstop_config.ini) sits next to
+# "Among Us.exe", everything else lives in one SusRate folder that is easy to find and remove.
+mkdir -p "$WORK/pkg/SusRate"
+cp "$WORK/raw/winhttp.dll" "$WORK/pkg/"
+sed -e 's#^target_assembly = .*#target_assembly = SusRate\\BepInEx\\core\\BepInEx.Unity.IL2CPP.dll#' \
+    -e 's#^coreclr_path = .*#coreclr_path = SusRate\\dotnet\\coreclr.dll#' \
+    -e 's#^corlib_dir = .*#corlib_dir = SusRate\\dotnet#' \
+    "$WORK/raw/doorstop_config.ini" > "$WORK/pkg/doorstop_config.ini"
+grep -q 'SusRate\\BepInEx\\core' "$WORK/pkg/doorstop_config.ini" || { echo "doorstop_config.ini not rewritten" >&2; exit 1; }
+mv "$WORK/raw/BepInEx" "$WORK/raw/dotnet" "$WORK/pkg/SusRate/"
+cp "$WORK/raw/changelog.txt" "$WORK/pkg/SusRate/BepInEx-changelog.txt"
+cp "$WORK/raw/.doorstop_version" "$WORK/pkg/SusRate/" 2>/dev/null || true
+mkdir -p "$WORK/pkg/SusRate/BepInEx/plugins"
+cp src/SusRate/bin/Release/net6.0/SusRate.dll "$WORK/pkg/SusRate/BepInEx/plugins/"
+cp packaging/INSTALL.txt "$WORK/pkg/SusRate/INSTALL.txt"
+cp LICENSE "$WORK/pkg/SusRate/LICENSE.txt"
 
 (cd "$WORK/pkg" && zip -qr "../../$(basename "$OUT")" .)
 rm -rf "$WORK"

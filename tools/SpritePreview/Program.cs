@@ -37,6 +37,8 @@ Save("strip-spike", SpriteArt.Polygraph(400, 40, spikeLong, SpriteArt.Rgba.Hex(0
 Save("glow-red", SpriteArt.Glow(96, 22, 18, SpriteArt.Rgba.Hex(0xFF2A44, 230)));
 Save("sticker", SpriteArt.Sticker(96, SpriteArt.White));
 Save("sticker-red", SpriteArt.Sticker(96, SpriteArt.Rgba.Hex(0xFFE3E7)));
+Save("game-tile", SpriteArt.GameTile(64, SpriteArt.Rgba.Hex(0xC9CED4), SpriteArt.Rgba.Hex(0x9AA1A9), SpriteArt.Rgba.Hex(0x6B727A)));
+Save("game-frame", SpriteArt.GameFrame(64));
 Console.WriteLine($"Wrote sprites to {Path.GetFullPath(outDir)}");
 
 static byte[] Png(SpriteArt.Image img)

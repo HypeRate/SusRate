@@ -7,12 +7,12 @@ in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
 
 > Fan-made mod, not affiliated with Innersloth LLC. Among Us is a trademark of Innersloth LLC.
 
-![SusRate panel and heart badge (preview rendered from the mod's own sprites; the game uses its own font)](docs/ui-preview.png)
+![SusRate panel (preview rendered from the mod's own sprites; the game uses its own font)](docs/ui-preview.png)
 
 ## Features (MVP, version 0.1)
 
-- **Heart badge** in the bottom-left corner: a heart beating at your real BPM, with the change over
-  the last few seconds. Click it to open the SusRate panel.
+- **Heart tile** in the top-right corner, next to the game's chat and settings buttons and in their
+  style: a heart beating at your real BPM. Click it to open the SusRate panel.
 - **SusRate panel** in the Among Us look: enter your HypeRate ID, see the connection, switch sharing
   and the badge. Opens by itself the first time you enter a lobby without an ID.
 - **Lie detector in meetings:** right on every name plate, under the name, a heart beating at that
@@ -39,16 +39,20 @@ in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
 1. Download `SusRate-v…-x64.zip` from [CurseForge](https://www.curseforge.com/among-us) or the
    [latest release](../../releases/latest). BepInEx is already inside.
 2. Unpack everything into your Among Us folder, next to `Among Us.exe`
-   (Steam: right-click Among Us › Manage › Browse local files).
+   (Steam: right-click Among Us › Manage › Browse local files). That is one `SusRate` folder plus
+   `winhttp.dll` and `doorstop_config.ini`, which the loader needs next to the game.
 3. Start Among Us; the first start takes a minute or two.
 4. In the first lobby the SusRate panel opens: type your HypeRate ID and click **CONNECT**.
    SusRate remembers it. (Typing `/hr YOUR-ID` in the chat works too.)
 
-Already using BepInEx for other mods? Then only copy `BepInEx/plugins/SusRate.dll`.
+Already using BepInEx for other mods? Then only copy `SusRate/BepInEx/plugins/SusRate.dll` into your
+existing `BepInEx/plugins` folder.
+
+To uninstall, delete the `SusRate` folder, `winhttp.dll` and `doorstop_config.ini`.
 
 ## Settings
 
-After the first start you find `BepInEx/config/io.hyperate.susrate.cfg`:
+After the first start you find `SusRate/BepInEx/config/io.hyperate.susrate.cfg`:
 
 | Setting | Default | |
 | --- | --- | --- |
@@ -56,7 +60,7 @@ After the first start you find `BepInEx/config/io.hyperate.susrate.cfg`:
 | `[HypeRate] ApiKey` | empty | Developers only: your own HypeRate API key |
 | `[HeartRate] File` | `%LOCALAPPDATA%\HypeRate\SusRate\heartrate.json` | Fallback: where HypeRate Desktop writes the heart rate |
 | `[Privacy] ShareHeartRate` | `true` | Send your heart rate to the other players |
-| `[Display] ShowInHud` | `true` | Show your heart rate in the top corner |
+| `[Display] ShowInHud` | `true` | Show the heart tile in the top-right corner |
 
 ## Chat commands
 

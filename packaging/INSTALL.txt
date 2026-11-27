@@ -5,21 +5,26 @@ INSTALL (Among Us on Steam, Epic or Microsoft Store, PC)
 
 1. Open your Among Us folder.
    Steam: right-click Among Us > Manage > Browse local files.
-2. Copy EVERYTHING from this ZIP into that folder, next to "Among Us.exe".
+2. Copy EVERYTHING from this ZIP into that folder, next to "Among Us.exe":
+   the SusRate folder, winhttp.dll and doorstop_config.ini.
 3. Start Among Us. The first start takes a minute or two (a console window opens). That is normal.
 
 HEART RATE
 
 4. Start HypeRate on your watch or phone (or HypeRate Desktop).
 5. In the first lobby the SusRate window opens: type your HypeRate ID, click CONNECT.
-   SusRate remembers it. The heart in the bottom-left corner now beats with your pulse.
-   Click the heart any time to open the window again.
+   SusRate remembers it. The heart tile top right (next to the chat button) now beats
+   with your pulse. Click it any time to open the window again.
 
 Everyone who should see heart rates in meetings needs SusRate too.
 Best played in a private lobby with friends.
 
-SETTINGS: Among Us\BepInEx\config\io.hyperate.susrate.cfg (created after the first start)
-UNINSTALL: delete the BepInEx folder, winhttp.dll, doorstop_config.ini and dotnet folder.
+SETTINGS: Among Us\SusRate\BepInEx\config\io.hyperate.susrate.cfg (created after the first start)
+LOG:      Among Us\SusRate\BepInEx\LogOutput.log
+UNINSTALL: delete the SusRate folder, winhttp.dll and doorstop_config.ini.
+
+Already using other BepInEx mods? Do not copy this ZIP. Put only
+SusRate\BepInEx\plugins\SusRate.dll into your existing BepInEx\plugins folder.
 
 Fan-made mod, not affiliated with Innersloth LLC.
 BepInEx is included under its own license (LGPL-2.1), see https://github.com/BepInEx/BepInEx
