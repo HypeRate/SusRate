@@ -52,6 +52,13 @@ folder), like "Install or update HypeRaid" does for WoW.
 
 ## Between players
 
-Each SusRate client sends its own BPM every two seconds as a custom RPC (call id `213`) on its
-`PlayerControl`: one byte protocol version (`1`), then the BPM as a packed int. Players without the
-mod ignore the call.
+Main route, works on every server: the HypeRate backend's lobby topic (HypeRate-2.0,
+`src/server/lobbies.js`, documented in its `WEBSOCKET_API.md`). On the socket it already has open for
+its own device, each SusRate client joins `lobby:<GameId>` with its player key (friend code, else PUID,
+else client id) and `share` from the panel toggle. The backend sends the member list and forwards every
+sharing member's heart rate as `lobby_hr`; the mod matches player keys to the players in the room.
+
+Extra route for players without a HypeRate connection (only the HypeRate Desktop file): a custom RPC
+(call id `213`) on `PlayerControl` every two seconds: one byte protocol version (`1`), then the BPM as a
+packed int. Players without the mod ignore it. Never sent on official Innersloth servers, whose
+anti-cheat kicks for unknown RPCs.

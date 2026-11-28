@@ -4,9 +4,10 @@ using Hazel;
 namespace SusRate;
 
 /// <summary>
-/// Shares heart rates between players through one custom RPC on PlayerControl.
-/// Players without SusRate ignore the unknown call, so they simply show no heart rate.
-/// Never sent on official servers (see <see cref="OnOfficialServer"/>).
+/// Shares heart rates between players. Main route: the HypeRate lobby topic (<see cref="Lobby"/>), which
+/// works on every server. Extra route for players without a HypeRate connection (HypeRate Desktop file
+/// only): one custom RPC on PlayerControl, which players without SusRate ignore. The RPC is never sent
+/// on official servers (see <see cref="OnOfficialServer"/>).
 /// </summary>
 public static class Network
 {
@@ -48,19 +49,25 @@ public static class Network
     public static void Tick()
     {
         var local = PlayerControl.LocalPlayer;
-        if (local == null) return;
-
-        var bpm = HeartRateSource.Current;
-        if (bpm == null) return;
+        var client = AmongUsClient.Instance;
+        if (local == null)
+        {
+            Lobby.Want(null);
+            return;
+        }
 
         var now = DateTime.UtcNow;
         if (now < _nextSend) return;
         _nextSend = now.AddSeconds(SendSeconds);
 
+        SyncLobby(client, local);
+        ReportLobbyValues(local);
+
+        var bpm = HeartRateSource.Current;
+        if (bpm == null) return;
         HeartRateStore.Report(local.PlayerId, bpm.Value);
 
         if (!SusRatePlugin.ShareHeartRate.Value) return;
-        var client = AmongUsClient.Instance;
         if (client == null || !client.AmConnected) return;
         if (OnOfficialServer)
         {
@@ -76,6 +83,31 @@ public static class Network
         writer.Write(ProtocolVersion);
         writer.WritePacked(bpm.Value);
         client.FinishRpcImmediately(writer);
+    }
+
+    /// <summary>Joins the HypeRate lobby for this game room while connected to both, leaves it otherwise.</summary>
+    private static void SyncLobby(AmongUsClient? client, PlayerControl local)
+    {
+        var key = Lobby.PlayerKey(local.Data);
+        if (client == null || !client.AmConnected || client.GameId == 0 || key == null
+            || HypeRateClient.Status != HypeRateClient.State.Connected)
+        {
+            Lobby.Want(null);
+            return;
+        }
+        Lobby.Want(new Lobby.Membership(client.GameId.ToString(), key, SusRatePlugin.ShareHeartRate.Value));
+    }
+
+    /// <summary>Feeds the heart rates received through the lobby into the store, matched by player key.</summary>
+    private static void ReportLobbyValues(PlayerControl local)
+    {
+        foreach (var pc in PlayerControl.AllPlayerControls)
+        {
+            if (pc == null || pc.PlayerId == local.PlayerId) continue;
+            var key = Lobby.PlayerKey(pc.Data);
+            if (key == null) continue;
+            if (Lobby.Get(key) is { } bpm) HeartRateStore.Report(pc.PlayerId, bpm);
+        }
     }
 
     /// <summary>Handles an incoming heart rate; returns false for RPCs that are not ours.</summary>

@@ -25,6 +25,8 @@ public static class HypeRateClient
     private static readonly Regex HrRe = new("\"hr\"\\s*:\\s*(\\d+)", RegexOptions.Compiled);
     private static readonly Regex EventRe = new("\"event\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.Compiled);
     private static readonly Regex StatusRe = new("\"status\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.Compiled);
+    private static readonly Regex LobbyTopicRe = new("\"topic\"\\s*:\\s*\"lobby:", RegexOptions.Compiled);
+    private static readonly SemaphoreSlim SendLock = new(1, 1); // ClientWebSocket allows one send at a time
     public static readonly Regex DeviceIdRe = new("^[A-Za-z0-9_-]{2,32}$", RegexOptions.Compiled);
 
     private static CancellationTokenSource? _cts;
@@ -98,6 +100,7 @@ public static class HypeRateClient
 
                 using var heartbeatCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 var heartbeat = HeartbeatAsync(ws, heartbeatCts.Token);
+                var lobby = Lobby.SyncAsync(text => SendAsync(ws, text, heartbeatCts.Token), heartbeatCts.Token);
                 try
                 {
                     await ReceiveAsync(ws, ct);
@@ -106,6 +109,7 @@ public static class HypeRateClient
                 {
                     heartbeatCts.Cancel();
                     try { await heartbeat; } catch (OperationCanceledException) { }
+                    try { await lobby; } catch (Exception) { }
                 }
                 delay = TimeSpan.FromSeconds(2);
             }
@@ -143,6 +147,11 @@ public static class HypeRateClient
 
     private static void Handle(string json)
     {
+        if (LobbyTopicRe.IsMatch(json))
+        {
+            Lobby.Handle(json);
+            return;
+        }
         var ev = EventRe.Match(json);
         if (!ev.Success) return;
         switch (ev.Groups[1].Value)
@@ -181,6 +190,16 @@ public static class HypeRateClient
         }
     }
 
-    private static Task SendAsync(ClientWebSocket ws, string text, CancellationToken ct)
-        => ws.SendAsync(new ArraySegment<byte>(Encoding.UTF8.GetBytes(text)), WebSocketMessageType.Text, true, ct);
+    private static async Task SendAsync(ClientWebSocket ws, string text, CancellationToken ct)
+    {
+        await SendLock.WaitAsync(ct);
+        try
+        {
+            await ws.SendAsync(new ArraySegment<byte>(Encoding.UTF8.GetBytes(text)), WebSocketMessageType.Text, true, ct);
+        }
+        finally
+        {
+            SendLock.Release();
+        }
+    }
 }

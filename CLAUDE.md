@@ -34,10 +34,14 @@ The user speaks German; answer in German.
   answers 401 on a bad key and sends no join reply, so an open socket counts as connected.
   Fallback: `%LOCALAPPDATA%\HypeRate\SusRate\heartrate.json` written by HypeRate Desktop (BRIDGE.md).
 - Players set their ID in the SusRate panel (opens by itself in the first lobby) or with `/hr <ID>`.
-- Sharing: custom RPC 213 on `PlayerControl` every 2 s; players without the mod ignore it.
-  Official Innersloth servers (`matchmaker*.among.us`) kick the sender of unknown RPCs ("You were
-  kicked from the room"), so `Network.OnOfficialServer` blocks sending there; sharing only works in
-  local games and on modded/custom servers.
+- Sharing, main route (`Lobby`): on the HypeRate socket the client joins `lobby:<GameId>` with its
+  player key (friend code / PUID / client id); the backend (HypeRate-2.0 `src/server/lobbies.js`,
+  branch `susrate-lobby-topic`) sends members and forwards their `lobby_hr`. Works on official
+  servers. Older backends ignore the join. Backend limits: one `hr:` topic per socket (`_hrJoined`),
+  100 concurrent sockets per API key by default.
+- Sharing, extra route: custom RPC 213 on `PlayerControl` every 2 s, for players with only the
+  Desktop file. Official Innersloth servers (`matchmaker*.among.us`) kick the sender of unknown RPCs
+  ("You were kicked from the room"), so `Network.OnOfficialServer` blocks the RPC there.
 - UI (all driven from `HudManager.Update` / `MeetingHud.Update` postfixes, no injected MonoBehaviours):
   - `HeartBadge`: square tile left of the game's top-right buttons (chat/settings/map), sized from
     their bounds, positioned in HUD-local space; BPM written on a beating heart.

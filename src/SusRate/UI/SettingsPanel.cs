@@ -184,8 +184,9 @@ internal static class SettingsPanel
         UiKit.SetSize(_close, overClose ? 0.7f : 0.64f);
 
         _shareBox.sprite = SusRatePlugin.ShareHeartRate.Value ? Sprites.CheckOn : Sprites.CheckOff;
-        _shareText.text = Network.OnOfficialServer
-            ? "Share with the lobby <color=#9AA0A8>(modded servers only)</color>"
+        // Without a HypeRate connection only the RPC route is left, which official servers do not allow.
+        _shareText.text = Network.OnOfficialServer && HypeRateClient.Status != HypeRateClient.State.Connected
+            ? "Share with the lobby <color=#9AA0A8>(needs HypeRate ID here)</color>"
             : "Share my heart rate with the lobby";
         _badgeBox.sprite = SusRatePlugin.ShowInHud.Value ? Sprites.CheckOn : Sprites.CheckOff;
 
