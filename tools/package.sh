@@ -36,6 +36,13 @@ cp src/SusRate/bin/Release/net6.0/SusRate.dll "$WORK/pkg/SusRate/BepInEx/plugins
 cp packaging/INSTALL.txt "$WORK/pkg/SusRate/INSTALL.txt"
 cp LICENSE "$WORK/pkg/SusRate/LICENSE.txt"
 
-(cd "$WORK/pkg" && zip -qr "../../$(basename "$OUT")" .)
+if command -v zip >/dev/null; then
+  (cd "$WORK/pkg" && zip -qr "../../$(basename "$OUT")" .)
+elif [ -x /c/Windows/System32/tar.exe ]; then
+  # Git Bash on Windows has no zip; Windows' own bsdtar writes a standard ZIP.
+  (cd "$WORK/pkg" && /c/Windows/System32/tar.exe -a -cf "../../$(basename "$OUT")" *)
+else
+  echo "Need zip (or Windows tar.exe) to pack" >&2; exit 1
+fi
 rm -rf "$WORK"
 echo "Packed $OUT (BepInEx be.$BEPINEX_BUILD + SusRate $VERSION)"
