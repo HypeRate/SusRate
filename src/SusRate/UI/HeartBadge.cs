@@ -104,8 +104,10 @@ internal static class HeartBadge
         float height, right, centerY;
         if (leftmost is { } lb)
         {
-            height = lb.size.y;                  // the game's tiles are square: same size as ours
-            right = lb.min.x - height * 0.5f;    // their frame rim + the gap between frames
+            // The measured bounds include the game's frame, so our frame gets exactly that height
+            // and the tile inside is what is left after our rim.
+            height = lb.size.y / FrameToTile;
+            right = lb.min.x - lb.size.y * Gap;  // same gap as between the game's own frame groups
             centerY = lb.center.y;
         }
         else
@@ -116,14 +118,14 @@ internal static class HeartBadge
             right = corner.x - 1.6f;
             centerY = corner.y - 0.45f;
         }
+        var width = TileWidth;
 
         if (Mathf.Abs(height - _height) > 0.01f)
         {
             _height = height;
             Resize();
         }
-        var width = TileWidth;
-        var world = new Vector3(right - width / 2 - Pad, centerY, hud.transform.position.z - 5f);
+        var world = new Vector3(right - TileWidth / 2 - Pad, centerY, hud.transform.position.z - 5f);
         _anchorLocal = hud.transform.InverseTransformPoint(world);
 
         // Sizes above are world units: cancel any scale on the HUD so they come out 1:1.
@@ -139,7 +141,10 @@ internal static class HeartBadge
     }
 
     // Frame rim + dark well around the tile: 28.5 px of the frame sprite at 200 px per unit, plus the well margin.
-    private static float Pad => _height * 0.28f;
+    private static float Pad => _height * PadRatio;
+    private const float PadRatio = 0.28f;
+    private const float FrameToTile = 1f + 2f * PadRatio; // frame height / tile height
+    private const float Gap = 0.14f;                       // gap between frame groups / frame height
     private static float TileWidth => _height;
 
     private static void Resize()

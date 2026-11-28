@@ -19,7 +19,10 @@ internal static class UiKit
         get
         {
             if (_layer != null) return _layer.Value;
+            // Note: SortingLayer.layers / NameToID are stripped from the IL2CPP build
+            // ("Method unstripping failed"), so the layer must be read from an existing renderer.
             var layer = 0;
+            var layerName = "Default";
             var found = false;
             if (HudManager.InstanceExists)
             {
@@ -29,10 +32,14 @@ internal static class UiKit
                     sample = hud.Chat.chatButton.GetComponentInChildren<SpriteRenderer>(true);
                 if (sample == null && hud.SettingsButton != null)
                     sample = hud.SettingsButton.GetComponentInChildren<SpriteRenderer>(true);
-                if (sample != null) { layer = sample.sortingLayerID; found = true; }
+                if (sample != null)
+                {
+                    layer = sample.sortingLayerID;
+                    try { layerName = sample.sortingLayerName; } catch { layerName = "?"; }
+                    found = true;
+                }
             }
-            var names = string.Join(", ", System.Linq.Enumerable.Select(SortingLayer.layers, l => $"{l.name}={l.id}"));
-            SusRatePlugin.Logger.LogInfo($"[ui] sorting layers: {names}; using {layer} ({(found ? "from HUD button" : "default")})");
+            SusRatePlugin.Logger.LogInfo($"[ui] sorting layer: {layerName}={layer} ({(found ? "from HUD button" : "default")})");
             if (found) _layer = layer; // keep asking until the HUD exists
             return layer;
         }

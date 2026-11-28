@@ -15,7 +15,9 @@ The user speaks German; answer in German.
 - Game API names: check `~/.nuget/packages/amongus.gamelibs.steam/<ver>/build/Assembly-CSharp.dll`
   with System.Reflection.Metadata before using a field (e.g. `PlayerVoteArea.PlayerId`, not `TargetPlayerId`).
 - In-game log: `<Among Us>\SusRate\BepInEx\LogOutput.log`. `Diag` logs each distinct UI error once with
-  stack trace; the badge logs its layout (`[badge] layout: …`) and `[ui] sorting layers: …` at start.
+  stack trace; the badge logs its layout (`[badge] layout: …`) and `[ui] sorting layer: …` at start.
+- Stripped Unity APIs: `SortingLayer.layers` throws "Method unstripping failed" in game. Read sorting
+  layers from existing renderers instead; check new Unity API calls in the log before relying on them.
 - Sprites are drawn in code (`src/SusRate/UI/SpriteArt.cs`). Render them outside the game with
   `dotnet run --project tools/SpritePreview -- <outDir>`. Never use Innersloth artwork.
 
@@ -33,6 +35,9 @@ The user speaks German; answer in German.
   Fallback: `%LOCALAPPDATA%\HypeRate\SusRate\heartrate.json` written by HypeRate Desktop (BRIDGE.md).
 - Players set their ID in the SusRate panel (opens by itself in the first lobby) or with `/hr <ID>`.
 - Sharing: custom RPC 213 on `PlayerControl` every 2 s; players without the mod ignore it.
+  Official Innersloth servers (`matchmaker*.among.us`) kick the sender of unknown RPCs ("You were
+  kicked from the room"), so `Network.OnOfficialServer` blocks sending there; sharing only works in
+  local games and on modded/custom servers.
 - UI (all driven from `HudManager.Update` / `MeetingHud.Update` postfixes, no injected MonoBehaviours):
   - `HeartBadge`: square tile left of the game's top-right buttons (chat/settings/map), sized from
     their bounds, positioned in HUD-local space; BPM written on a beating heart.
@@ -43,13 +48,14 @@ The user speaks German; answer in German.
 - Package layout in the game folder: `winhttp.dll` + `doorstop_config.ini` (paths rewritten to
   `SusRate\…`) next to `Among Us.exe`, everything else in one `SusRate` folder.
 
-## Current state (2026-11-28)
+## Current state (2026-11-29)
 
-- Verified in game: loader, HypeRate connection, BPM display (old bottom-left badge), panel input.
-- Open bug: in the lobby the new heart tile showed only its grey frame (about 1×1 unit), without
-  tile, heart and number, and it drifted with the camera. Fixed blind: HUD-local anchoring, scale
-  compensation, error isolation, sorting layer of the HUD buttons instead of the last layer. Next step:
-  test and read `LogOutput.log` (`[badge]`, `[ui]`, errors) to confirm the cause.
-- Still to check in game: panel above the Game Settings menu, tile placement during a round (settings
-  and map buttons), meeting lie detector with at least 4 players.
+- Verified in game (Windows, official server): loader, HypeRate connection, heart tile top right in
+  the lobby (frame same height as the chat/settings group), panel above the Game Settings menu with
+  clicks not reaching the menu underneath, no kick after connecting.
+- Draw order: the game uses only the `Default` sorting layer and its menu shaders depth-test, so
+  overlays must sit nearer the camera in z (the panel sits at camera z + near clip + 1); z also decides
+  which PassiveButton gets a click (`DepthComparer`).
+- Still to check in game: tile placement during a round (settings and map buttons), meeting lie
+  detector with at least 4 players on a local game or modded server (no sharing on official servers).
 - Texts for the CurseForge page: CURSEFORGE.md. German test guide: TESTANLEITUNG.md.

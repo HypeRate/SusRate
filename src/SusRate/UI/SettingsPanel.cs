@@ -77,7 +77,11 @@ internal static class SettingsPanel
 
         var cam = hud.UICamera;
         var center = cam.transform.position;
-        _root.transform.position = new Vector3(center.x, center.y, hud.transform.position.z - 20f);
+        // Just in front of the camera: the game picks the clicked button by depth (DepthComparer),
+        // so being nearest makes the backdrop swallow clicks meant for menus underneath. The game draws
+        // everything on the Default sorting layer, and its menu shaders depth-test, so z also decides
+        // what is drawn on top.
+        _root.transform.position = new Vector3(center.x, center.y, center.z + cam.nearClipPlane + 1f);
 
         var mouse = UiKit.Mouse(cam);
         HandleMouse(mouse);
@@ -180,6 +184,9 @@ internal static class SettingsPanel
         UiKit.SetSize(_close, overClose ? 0.7f : 0.64f);
 
         _shareBox.sprite = SusRatePlugin.ShareHeartRate.Value ? Sprites.CheckOn : Sprites.CheckOff;
+        _shareText.text = Network.OnOfficialServer
+            ? "Share with the lobby <color=#9AA0A8>(modded servers only)</color>"
+            : "Share my heart rate with the lobby";
         _badgeBox.sprite = SusRatePlugin.ShowInHud.Value ? Sprites.CheckOn : Sprites.CheckOff;
 
         var (dot, text) = StatusLine(bpm);
