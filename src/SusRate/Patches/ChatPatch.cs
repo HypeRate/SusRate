@@ -24,7 +24,7 @@ internal static class ChatPatch
             // Opens the SusRate window (the only way back when the heart badge is switched off).
             field.Clear();
             __instance.Close();
-            if (HudManager.InstanceExists) UI.SettingsPanel.Open(HudManager.Instance);
+            if (HudManager.InstanceExists) Diag.Run("panel", () => UI.SettingsPanel.Open(HudManager.Instance));
             return false;
         }
         else if (arg.Equals("off", System.StringComparison.OrdinalIgnoreCase))

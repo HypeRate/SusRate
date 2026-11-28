@@ -13,10 +13,10 @@ internal static class HudPatch
 
     public static void Postfix(HudManager __instance)
     {
-        Network.Tick();
-        HeartBadge.Update(__instance);
-        SettingsPanel.Update(__instance);
-        AutoOpenOnce(__instance);
+        Diag.Run("network", Network.Tick);
+        Diag.Run("badge", () => HeartBadge.Update(__instance));
+        Diag.Run("panel", () => SettingsPanel.Update(__instance));
+        Diag.Run("auto-open", () => AutoOpenOnce(__instance));
     }
 
     /// <summary>First time in a lobby without any heart rate source: open the panel by itself.</summary>

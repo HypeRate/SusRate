@@ -38,7 +38,16 @@ internal static class SettingsPanel
 
     public static void Open(HudManager hud)
     {
-        if (_root == null) Build(hud);
+        if (_root == null)
+        {
+            try { Build(hud); }
+            catch
+            {
+                if (_root != null) UnityEngine.Object.Destroy(_root);
+                _root = null;
+                throw;
+            }
+        }
         _root!.SetActive(true);
         _openedFrame = Time.frameCount;
         _draft = SusRatePlugin.DeviceId.Value;

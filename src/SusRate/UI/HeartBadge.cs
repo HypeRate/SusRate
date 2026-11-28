@@ -19,12 +19,19 @@ internal static class HeartBadge
     private static float _phase;
 
     private static float _nextLayout;
-    private static Vector3 _anchor;   // world position of the tile centre
+    private static Vector3 _anchorLocal;   // tile centre in the HUD's own space (moves with the HUD/camera)
     private static float _height = 0.45f;
+    private static int _builds;
+    private static bool _loggedLayout;
 
     public static void Update(HudManager hud)
     {
-        if (_root == null) Build(hud);
+        if (_root == null)
+        {
+            if (_builds >= 3) return; // give up after repeated failures (see LogOutput.log)
+            _builds++;
+            Build(hud);
+        }
         var root = _root!;
 
         var show = SusRatePlugin.ShowInHud.Value && MeetingHud.Instance == null && ExileController.Instance == null;
@@ -36,7 +43,7 @@ internal static class HeartBadge
             _nextLayout = Time.time + 0.5f;
             Layout(hud);
         }
-        root.transform.position = _anchor;
+        root.transform.localPosition = _anchorLocal;
 
         var local = PlayerControl.LocalPlayer;
         var bpm = HeartRateSource.Current;
@@ -116,7 +123,19 @@ internal static class HeartBadge
             Resize();
         }
         var width = TileWidth;
-        _anchor = new Vector3(right - width / 2 - Pad, centerY, hud.transform.position.z - 5f);
+        var world = new Vector3(right - width / 2 - Pad, centerY, hud.transform.position.z - 5f);
+        _anchorLocal = hud.transform.InverseTransformPoint(world);
+
+        // Sizes above are world units: cancel any scale on the HUD so they come out 1:1.
+        var s = hud.transform.lossyScale;
+        _root!.transform.localScale = new Vector3(s.x != 0 ? 1f / s.x : 1f, s.y != 0 ? 1f / s.y : 1f, 1f);
+
+        if (!_loggedLayout)
+        {
+            _loggedLayout = true;
+            Diag.Info("badge", $"layout: buttons={(leftmost is { } b ? $"min.x {b.min.x:F2} center.y {b.center.y:F2} size {b.size.x:F2}x{b.size.y:F2}" : "not found")}, " +
+                $"tile {height:F2}, hud scale {s.x:F2}/{s.y:F2}, layer {UiKit.TopLayer}, anchor {_anchorLocal}");
+        }
     }
 
     // Frame rim + dark well around the tile: 28.5 px of the frame sprite at 200 px per unit, plus the well margin.
@@ -135,12 +154,25 @@ internal static class HeartBadge
 
     private static void Build(HudManager hud)
     {
-        _root = UiKit.Child("SusRateBadge", hud.transform, 0, 0, -5f);
-        var t = _root.transform;
-        _frame = UiKit.Sliced("Frame", t, Sprites.GameFrame, 0, 0, 1, 1, 0);
-        _tile = UiKit.Sliced("Tile", t, Sprites.GameTile, 0, 0, 1, 1, 1);
-        _heart = UiKit.Icon("Heart", t, Sprites.HeartGrey, 0, 0, 0.3f, 3);
-        _text = UiKit.Text("Bpm", t, 0, 0, 3f, TextAlignmentOptions.Center, Color.white, true, 3, 1f);
-        Resize();
+        var root = UiKit.Child("SusRateBadge", hud.transform, 0, 0, -5f);
+        try
+        {
+            var t = root.transform;
+            _frame = UiKit.Sliced("Frame", t, Sprites.GameFrame, 0, 0, 1, 1, 0);
+            _tile = UiKit.Sliced("Tile", t, Sprites.GameTile, 0, 0, 1, 1, 1);
+            _heart = UiKit.Icon("Heart", t, Sprites.HeartPlainGrey, 0, 0, 0.3f, 3);
+            _text = UiKit.Text("Bpm", t, 0, 0, 3f, TextAlignmentOptions.Center, Color.white, true, 3, 1f);
+            _root = root;
+            Resize();
+            _nextLayout = 0; // lay out right away
+            Diag.Info("badge", "built");
+        }
+        catch
+        {
+            // Never leave a half-built tile on screen; retry on the next frame.
+            Object.Destroy(root);
+            _root = null;
+            throw;
+        }
     }
 }

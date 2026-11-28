@@ -48,8 +48,11 @@ internal static class MeetingPatch
         {
             if (area == null || area.NameText == null) continue;
             var id = area.PlayerId;
-            if (!Detectors.TryGetValue(id, out var d) || d.Root == null) Detectors[id] = d = Build(area);
-            Animate(d, id);
+            Diag.Run("meeting", () =>
+            {
+                if (!Detectors.TryGetValue(id, out var d) || d.Root == null) Detectors[id] = d = Build(area);
+                Animate(d, id);
+            });
         }
     }
 

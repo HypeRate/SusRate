@@ -8,19 +8,33 @@ internal static class UiKit
 {
     public const int BaseOrder = 30000; // far above the game's own UI (max is 32767)
 
-    private static int? _topLayer;
+    private static int? _layer;
 
-    /// <summary>The front-most sorting layer, so SusRate draws over the game's menus.</summary>
+    /// <summary>
+    /// The sorting layer SusRate draws on: the one the game's own HUD buttons use (known to be visible
+    /// on the HUD camera), with SusRate's very high order on top of everything else on it.
+    /// </summary>
     public static int TopLayer
     {
         get
         {
-            if (_topLayer == null)
+            if (_layer != null) return _layer.Value;
+            var layer = 0;
+            var found = false;
+            if (HudManager.InstanceExists)
             {
-                var layers = SortingLayer.layers;
-                _topLayer = layers.Length > 0 ? layers[layers.Length - 1].id : 0;
+                var hud = HudManager.Instance;
+                SpriteRenderer? sample = null;
+                if (hud.Chat != null && hud.Chat.chatButton != null)
+                    sample = hud.Chat.chatButton.GetComponentInChildren<SpriteRenderer>(true);
+                if (sample == null && hud.SettingsButton != null)
+                    sample = hud.SettingsButton.GetComponentInChildren<SpriteRenderer>(true);
+                if (sample != null) { layer = sample.sortingLayerID; found = true; }
             }
-            return _topLayer.Value;
+            var names = string.Join(", ", System.Linq.Enumerable.Select(SortingLayer.layers, l => $"{l.name}={l.id}"));
+            SusRatePlugin.Logger.LogInfo($"[ui] sorting layers: {names}; using {layer} ({(found ? "from HUD button" : "default")})");
+            if (found) _layer = layer; // keep asking until the HUD exists
+            return layer;
         }
     }
 
