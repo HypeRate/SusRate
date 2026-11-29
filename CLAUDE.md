@@ -36,11 +36,11 @@ The user speaks German; answer in German.
 - Players set their ID in the SusRate panel (opens by itself in the first lobby) or with `/hr <ID>`.
 - Sharing, main route (`Lobby`): on the HypeRate socket the client joins `lobby:<GameId>` with its
   player key (friend code / PUID / client id); the backend (HypeRate-2.0 `src/server/lobbies.js`,
-  branch `susrate-lobby-topic`) sends members and forwards their `lobby_hr`. Works on official
+  merged into its `main` as PR #1, deployed) sends members and forwards their `lobby_hr`. Works on official
   servers. Older backends ignore the join. Backend limits: one `hr:` topic per socket (`_hrJoined`),
   100 concurrent sockets per API key by default.
-- Sharing, extra route: custom RPC 213 on `PlayerControl` every 2 s, for players with only the
-  Desktop file. Official Innersloth servers (`matchmaker*.among.us`) kick the sender of unknown RPCs
+- Sharing, extra route: custom RPC 213 on `PlayerControl` every 2 s, only for players without a
+  HypeRate connection (Desktop file only); logged once per room as `[rpc] room …`. Official Innersloth servers (`matchmaker*.among.us`) kick the sender of unknown RPCs
   ("You were kicked from the room"), so `Network.OnOfficialServer` blocks the RPC there.
 - UI (all driven from `HudManager.Update` / `MeetingHud.Update` postfixes, no injected MonoBehaviours):
   - `HeartBadge`: square tile left of the game's top-right buttons (chat/settings/map), sized from
@@ -63,6 +63,8 @@ The user speaks German; answer in German.
   which PassiveButton gets a click (`DepthComparer`).
 - Verified 2026-11-29: lobby sharing through the deployed HypeRate backend on an official server, two
   players' BPM and traces on the meeting plates (4-player meeting).
-- Still to check in game: tile placement during a round (settings and map buttons), the detector row
-  above the name (moved there from below, untested), spike alarm and glow.
+- Verified 2026-11-29 with two testers: heart tile stays across several rounds and lobbies (it used
+  to give up after the third HUD rebuild), detector row above the name clear of the vote icons.
+- Still to check in game: tile placement during a round (settings and map buttons), spike alarm and
+  glow (+15 BPM within 10 s).
 - Texts for the CurseForge page: CURSEFORGE.md. German test guide: TESTANLEITUNG.md.
