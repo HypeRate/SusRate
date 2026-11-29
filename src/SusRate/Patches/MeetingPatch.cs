@@ -7,7 +7,7 @@ using UnityEngine;
 namespace SusRate.Patches;
 
 /// <summary>
-/// The lie detector, drawn right on each name plate in the meeting: under the name a heart beating at
+/// The lie detector, drawn right on each name plate in the meeting: above the name a heart beating at
 /// that player's real BPM, the number in the same outlined style as the name, and a thin polygraph trace
 /// of the last 20 seconds. A spike (+15 BPM in ten seconds) turns number and trace red and puts a soft,
 /// pulsing red glow around the whole plate.
@@ -16,6 +16,7 @@ namespace SusRate.Patches;
 internal static class MeetingPatch
 {
     private const string RootName = "SusRateDetector";
+    private const float RowOffset = 0.95f; // lines above the name's centre (the plate's top edge is ~1.4 lines up)
 
     private sealed class Detector
     {
@@ -109,13 +110,15 @@ internal static class MeetingPatch
         var old = parent.Find(RootName);
         if (old != null) Object.Destroy(old.gameObject);
 
-        // Work in the name's own space: one line under the name, starting at the name's left edge.
+        // Work in the name's own space: one line above the name, starting at the name's left edge.
+        // Above, not below: when the votes are revealed the game puts the voters' icons in the row under
+        // the name.
         var root = new GameObject(RootName);
         root.layer = name.gameObject.layer;
         root.transform.SetParent(parent, false);
         root.transform.localScale = name.transform.localScale;
         var line = name.fontSize / 10f;
-        root.transform.localPosition = name.transform.localPosition + new Vector3(0, -line * 1.0f * name.transform.localScale.y, -0.01f);
+        root.transform.localPosition = name.transform.localPosition + new Vector3(0, line * RowOffset * name.transform.localScale.y, -0.01f);
         var t = root.transform;
 
         var rect = name.rectTransform.rect;
@@ -145,11 +148,12 @@ internal static class MeetingPatch
         text.rectTransform.sizeDelta = new Vector2(rect.width * 0.5f, line);
         d.Text = text;
 
-        // Thin trace on the right part of the plate, no background: it is drawn on the plate itself.
+        // Thin trace right of the number, no background: it is drawn on the plate itself. It ends well
+        // before the plate's top-right corner, where the game shows the "voted" and reporter icons.
         var traceSprite = Sprites.NewTrace(200, 40);
         d.TraceSprite = traceSprite;
-        d.Trace = Sprite("Trace", t, traceSprite, rect.xMin + rect.width * 0.72f, 0, layer, order);
-        var traceWidth = rect.width * 0.42f;
+        d.Trace = Sprite("Trace", t, traceSprite, rect.xMin + rect.width * 0.62f, 0, layer, order);
+        var traceWidth = rect.width * 0.32f;
         d.Trace.transform.localScale = new Vector3(traceWidth / 2f, line * 0.72f / 0.4f, 1f); // sprite is 2 × 0.4 units
 
         d.Glow = BuildGlow(area);

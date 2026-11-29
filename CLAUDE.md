@@ -47,7 +47,8 @@ The user speaks German; answer in German.
     their bounds, positioned in HUD-local space; BPM written on a beating heart.
   - `SettingsPanel`: ID input, CONNECT, status, toggles; dim backdrop with a PassiveButton that
     swallows clicks for the game's menus underneath.
-  - `MeetingPatch`: under each name a heart, the BPM and a thin polygraph trace; spike (+15 BPM in
+  - `MeetingPatch`: above each name (the row below gets the voters' icons at the reveal) a heart,
+    the BPM and a thin polygraph trace; spike (+15 BPM in
     10 s) turns them red and pulses a red glow around the plate.
 - Package layout in the game folder: `winhttp.dll` + `doorstop_config.ini` (paths rewritten to
   `SusRate\…`) next to `Among Us.exe`, everything else in one `SusRate` folder.
@@ -60,6 +61,8 @@ The user speaks German; answer in German.
 - Draw order: the game uses only the `Default` sorting layer and its menu shaders depth-test, so
   overlays must sit nearer the camera in z (the panel sits at camera z + near clip + 1); z also decides
   which PassiveButton gets a click (`DepthComparer`).
-- Still to check in game: tile placement during a round (settings and map buttons), meeting lie
-  detector with at least 4 players on a local game or modded server (no sharing on official servers).
+- Verified 2026-11-29: lobby sharing through the deployed HypeRate backend on an official server, two
+  players' BPM and traces on the meeting plates (4-player meeting).
+- Still to check in game: tile placement during a round (settings and map buttons), the detector row
+  above the name (moved there from below, untested), spike alarm and glow.
 - Texts for the CurseForge page: CURSEFORGE.md. German test guide: TESTANLEITUNG.md.
