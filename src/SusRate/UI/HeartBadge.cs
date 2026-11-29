@@ -21,16 +21,19 @@ internal static class HeartBadge
     private static float _nextLayout;
     private static Vector3 _anchorLocal;   // tile centre in the HUD's own space (moves with the HUD/camera)
     private static float _height = 0.45f;
-    private static int _builds;
+    private static int _failedBuilds;
     private static bool _loggedLayout;
 
     public static void Update(HudManager hud)
     {
         if (_root == null)
         {
-            if (_builds >= 3) return; // give up after repeated failures (see LogOutput.log)
-            _builds++;
+            // The HUD (and the tile with it) is rebuilt on every scene change, so only failed builds in a
+            // row count: give up after three of those (see LogOutput.log), never after normal rebuilds.
+            if (_failedBuilds >= 3) return;
+            _failedBuilds++;
             Build(hud);
+            _failedBuilds = 0;
         }
         var root = _root!;
 

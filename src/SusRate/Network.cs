@@ -16,7 +16,20 @@ public static class Network
     private const double SendSeconds = 2.0;
 
     private static DateTime _nextSend = DateTime.MinValue;
-    private static bool _loggedBlocked;
+    private static int? _rpcDecisionGame;
+
+    private static string RegionName()
+    {
+        try
+        {
+            var region = ServerManager.Instance != null ? ServerManager.Instance.CurrentRegion : null;
+            return region == null ? "no region" : $"{region.Name} via {region.PingServer}";
+        }
+        catch
+        {
+            return "region unknown";
+        }
+    }
 
     /// <summary>
     /// True in an online game on Innersloth's own servers. Their anti-cheat kicks anyone who sends an RPC
@@ -69,15 +82,18 @@ public static class Network
 
         if (!SusRatePlugin.ShareHeartRate.Value) return;
         if (client == null || !client.AmConnected) return;
-        if (OnOfficialServer)
+        // The RPC is only for players without a HypeRate socket; with one, the lobby carries the value.
+        if (HypeRateClient.Status == HypeRateClient.State.Connected) return;
+        var official = OnOfficialServer;
+        if (_rpcDecisionGame != client.GameId)
         {
-            if (!_loggedBlocked)
-            {
-                _loggedBlocked = true;
-                SusRatePlugin.Logger.LogInfo("Official Innersloth server: not sending the heart rate RPC (its anti-cheat kicks for custom RPCs).");
-            }
-            return;
+            // Once per room, so a log shows for every game whether SusRate sent anything through it.
+            _rpcDecisionGame = client.GameId;
+            SusRatePlugin.Logger.LogInfo(official
+                ? $"[rpc] room {client.GameId}: official Innersloth server, not sending the heart rate RPC"
+                : $"[rpc] room {client.GameId}: sending the heart rate RPC ({client.NetworkMode}, {RegionName()})");
         }
+        if (official) return;
 
         var writer = client.StartRpcImmediately(local.NetId, RpcId, SendOption.None, -1);
         writer.Write(ProtocolVersion);
