@@ -1,0 +1,30 @@
+{
+  "name": "SusRate FAQ",
+  "url": "https://among-us.hyperate.io/#faq",
+  "questions": [
+    {
+      "question": "Do the other players need the mod?",
+      "answer": "Yes. Everyone who wants to see heart rates needs SusRate, and everyone who wants to show theirs needs HypeRate too. Players without it just play as usual and see nothing different."
+    },
+    {
+      "question": "Will I get kicked or banned?",
+      "answer": "No. Heart rates travel through HypeRate, not through the game's network, so the official servers never see anything unusual. We tested it on Innersloth's servers."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. SusRate costs 0 € and is open source under the MIT license. The heart rate comes from the free HypeRate app."
+    },
+    {
+      "question": "Does it work on phone or console?",
+      "answer": "No. Only the PC version (Steam, Epic, Microsoft Store) can load mods. The heart rate itself can come from any watch or phone that works with HypeRate."
+    },
+    {
+      "question": "Isn't that cheating?",
+      "answer": "Only if staying calm is cheating. Everyone in the lobby opts in, and anyone can switch sharing off. It's a party twist, not an advantage you can hide."
+    },
+    {
+      "question": "How do I uninstall it?",
+      "answer": "Delete the SusRate folder, winhttp.dll and doorstop_config.ini from the Among Us folder."
+    }
+  ]
+}

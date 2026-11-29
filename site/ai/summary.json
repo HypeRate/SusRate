@@ -1,0 +1,23 @@
+{
+  "name": "SusRate",
+  "url": "https://among-us.hyperate.io/",
+  "description": "SusRate is a free Among Us mod for PC that shows every player's real heart rate on their name plate in meetings, live from HypeRate, with a polygraph trace and a spike alarm at +15 BPM within 10 seconds.",
+  "publisher": {
+    "name": "HypeRate",
+    "url": "https://www.hyperate.io/"
+  },
+  "category": "Among Us mod",
+  "version": "0.1.0",
+  "price": "free",
+  "license": "MIT",
+  "languages": [
+    "en",
+    "de"
+  ],
+  "links": {
+    "download": "https://github.com/HypeRate/SusRate/releases/download/v0.1.0/SusRate-v0.1.0-x64.zip",
+    "curseforge": "https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings",
+    "source": "https://github.com/HypeRate/SusRate",
+    "llms": "https://among-us.hyperate.io/llms.txt"
+  }
+}

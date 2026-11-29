@@ -1,0 +1,53 @@
+# SusRate
+
+> SusRate is a free Among Us mod for PC that shows every player's real heart rate on their name plate in meetings, live from HypeRate, with a polygraph trace and a spike alarm at +15 BPM within 10 seconds.
+
+SusRate is made by [HypeRate](https://www.hyperate.io/), a live heart rate platform for streamers. Among Us is a game by Innersloth LLC; SusRate is a fan-made mod and not affiliated with or endorsed by Innersloth.
+
+## Key facts
+
+- Platform: Among Us on PC (Steam, Epic Games Store, Microsoft Store), x64. Phone and console versions cannot load mods.
+- Current version: 0.1.0, for Among Us 2026.9.29, mod loader BepInEx 6 (included in the download ZIP).
+- Price: free, open source under the MIT license.
+- Heart rate source: the HypeRate app on a smartwatch, phone or chest strap (Apple Watch, Wear OS, Garmin, Fitbit and more).
+- In meetings every name plate shows a beating heart, the live BPM and a polygraph trace of the last 20 seconds.
+- Spike alarm: a rise of 15 BPM or more within 10 seconds turns the number and trace red and makes the plate glow.
+- Heart rates travel through HypeRate's lobby channel, not through the game network, so SusRate works on the official servers.
+- Everyone who wants to see heart rates needs SusRate; sharing can be switched off.
+- Install time: about 2 minutes. Unpack the ZIP next to Among Us.exe, start the game, enter the HypeRate ID in the SusRate panel and click CONNECT.
+
+## Links
+
+- [Website](https://among-us.hyperate.io/): overview, interactive lie detector demo, install guide, FAQ
+- [Download v0.1.0 (ZIP)](https://github.com/HypeRate/SusRate/releases/download/v0.1.0/SusRate-v0.1.0-x64.zip)
+- [CurseForge](https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings)
+- [Source code on GitHub](https://github.com/HypeRate/SusRate)
+- [Release feed](https://github.com/HypeRate/SusRate/releases.atom)
+- [HypeRate](https://www.hyperate.io/)
+
+## FAQ
+
+### Do the other players need the mod?
+
+Yes. Everyone who wants to see heart rates needs SusRate, and everyone who wants to show theirs needs HypeRate too. Players without it just play as usual and see nothing different.
+
+### Will I get kicked or banned?
+
+No. Heart rates travel through HypeRate, not through the game's network, so the official servers never see anything unusual. We tested it on Innersloth's servers.
+
+### Is it free?
+
+Yes. SusRate costs 0 € and is open source under the MIT license. The heart rate comes from the free HypeRate app.
+
+### Does it work on phone or console?
+
+No. Only the PC version (Steam, Epic, Microsoft Store) can load mods. The heart rate itself can come from any watch or phone that works with HypeRate.
+
+### Isn't that cheating?
+
+Only if staying calm is cheating. Everyone in the lobby opts in, and anyone can switch sharing off. It's a party twist, not an advantage you can hide.
+
+### How do I uninstall it?
+
+Delete the SusRate folder, winhttp.dll and doorstop_config.ini from the Among Us folder.
+

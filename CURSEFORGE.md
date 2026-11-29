@@ -81,8 +81,8 @@ are property of Innersloth LLC. © Innersloth LLC.
 2. Tag `v<version>` and push it; CI builds the ZIP with the API key from the repository secret
    and attaches it to the GitHub release. Upload that ZIP: a local build without
    `hyperate-api-key.txt` cannot connect to HypeRate (`tools/package.sh` refuses to pack it).
-3. Raise the version in the three download links in `site/index.html` (`v<version>/SusRate-v<version>-x64.zip`)
-   and push, so the website points at the new ZIP
+3. Raise the version on the website: `grep -rn 0.1.0 site/` lists every place (download links,
+   JSON-LD, About text, `llms.txt`, `ai/*.json`); push and redeploy in Coolify
 4. Test the ZIP once on a clean Among Us install
 5. Upload it with changelog, game version "Steam", release type Beta
 6. CurseForge reviews new projects by hand (usually 1–3 days) before the page goes live

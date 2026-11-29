@@ -1,0 +1,7 @@
+# AI usage policy for among-us.hyperate.io (SusRate by HypeRate)
+# Crawling, indexing, summarising and citing this site is allowed.
+
+User-agent: *
+Allow: /
+
+# Overview for language models: https://among-us.hyperate.io/llms.txt

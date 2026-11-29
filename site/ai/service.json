@@ -1,0 +1,28 @@
+{
+  "name": "SusRate",
+  "type": "Game mod",
+  "url": "https://among-us.hyperate.io/",
+  "capabilities": [
+    "Shows each player's live heart rate (BPM) on their name plate in Among Us meetings",
+    "Draws a polygraph trace of the last 20 seconds",
+    "Spike alarm at +15 BPM within 10 seconds",
+    "Heart tile with the own heart rate in the HUD",
+    "Works on the official Among Us servers via HypeRate's lobby channel",
+    "Heart rate sharing can be switched off"
+  ],
+  "requirements": [
+    "Among Us 2026.9.29 on PC (Steam, Epic Games Store, Microsoft Store)",
+    "HypeRate app on a smartwatch, phone or chest strap",
+    "SusRate installed for every player who should see heart rates"
+  ],
+  "install": [
+    "Download the ZIP (BepInEx included)",
+    "Unpack it next to Among Us.exe",
+    "Start Among Us",
+    "Enter the HypeRate ID in the SusRate panel and click CONNECT"
+  ],
+  "pricing": "free",
+  "license": "MIT",
+  "download": "https://github.com/HypeRate/SusRate/releases/download/v0.1.0/SusRate-v0.1.0-x64.zip",
+  "source": "https://github.com/HypeRate/SusRate"
+}
