@@ -2,6 +2,8 @@
 
 **Your real heart rate in Among Us, powered by [HypeRate](https://www.hyperate.io/).**
 
+Website: [among-us.hyperate.io](https://among-us.hyperate.io/) · [CurseForge](https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings)
+
 In every meeting you see the real heart rate of each player right above their name. Someone says they were
 in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
 
@@ -40,8 +42,8 @@ in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
 
 ## Install
 
-1. Download `SusRate-v…-x64.zip` from [CurseForge](https://www.curseforge.com/among-us) or the
-   [latest release](../../releases/latest). BepInEx is already inside.
+1. Download the ZIP from [CurseForge](https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings) or the
+   [latest release](../../releases/latest) (`SusRate-v…-x64.zip`). BepInEx is already inside.
 2. Unpack everything into your Among Us folder, next to `Among Us.exe`
    (Steam: right-click Among Us › Manage › Browse local files). That is one `SusRate` folder plus
    `winhttp.dll` and `doorstop_config.ini`, which the loader needs next to the game.
@@ -113,6 +115,14 @@ copied into the game's plugin folder right away. After an Among Us update, raise
 `tools/package.sh` builds the drop-in ZIP (BepInEx + SusRate) into `dist/`. A GitHub Action does the same
 on every push; a tag like `v0.1.0` creates a release with the ZIP and the DLL. Texts for the
 CurseForge page are in [CURSEFORGE.md](CURSEFORGE.md).
+
+## Website
+
+`site/` is the landing page at https://among-us.hyperate.io/: one static `index.html` with
+`assets/`, no build step (same setup as geometry-dash.hyperate.io). Coolify serves the folder as a
+static site. Preview locally with `python3 -m http.server --directory site`. Its download buttons
+point at the versioned release ZIP (`releases/download/v<version>/SusRate-v<version>-x64.zip`):
+raise the version in those links with every release.
 
 ## Good to know
 

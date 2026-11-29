@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SusRate – Real Heart Rates in Among Us Meetings</title>
+<meta name="description" content="See the real heart rate of every player in Among Us meetings. Who's lying? Their pulse knows. Free mod powered by HypeRate.">
+<link rel="canonical" href="https://among-us.hyperate.io/">
+<meta property="og:url" content="https://among-us.hyperate.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SusRate – Who's lying? Their pulse knows.">
+<meta property="og:description" content="See the real heart rate of every player in Among Us meetings. Free mod powered by HypeRate.">
+<meta property="og:image" content="https://among-us.hyperate.io/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://among-us.hyperate.io/assets/og.jpg">
+<meta name="theme-color" content="#0b0f1f">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<!-- iubenda Cookie Consent (same HypeRate setup as geometry-dash.hyperate.io) -->
+<script type="text/javascript">
+  var _iub = _iub || [];
+  _iub.csConfiguration = {
+    askConsentAtCookiePolicyUpdate: true,
+    enableFadp: true,
+    enableLgpd: true,
+    enableUspr: true,
+    fadpApplies: true,
+    floatingPreferencesButtonDisplay: false,
+    perPurposeConsent: true,
+    siteId: 2123681,
+    cookiePolicyId: 74477999,
+    lang: (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("lang"); } catch (e) {}
+      var browserDe = (navigator.language || "").toLowerCase().indexOf("de") === 0;
+      return saved || (browserDe ? "de" : "en");
+    })(),
+    storage: { useSiteId: true },
+    callback: {
+      onPreferenceExpressedOrNotNeeded: function (preference) {
+        try {
+          // Umami only with consent for purpose 4 (measurement)
+          var measurementAllowed = true;
+          if (_iub.csConfiguration.perPurposeConsent && preference && preference.purposes) {
+            measurementAllowed = !!preference.purposes[4];
+          }
+          if (!measurementAllowed || window.__hyperateUmamiLoaded) return;
+          window.__hyperateUmamiLoaded = true;
+          var s = document.createElement("script");
+          s.src = "https://analytics.hyperate.io/script.js";
+          s.defer = true;
+          // Same Umami website as the GD page; the URL tells the two pages apart
+          s.setAttribute("data-website-id", "162f0736-6b4b-43e9-8123-3842c76deb37");
+          s.setAttribute("data-auto-track", "false");
+          s.onload = function () {
+            if (window.umami && typeof window.umami.track === "function") {
+              umami.track(function (props) {
+                return Object.assign({}, props, {
+                  url: "among-us.hyperate.io",
+                  title: "SusRate for Among Us"
+                });
+              });
+            }
+          };
+          document.head.appendChild(s);
+        } catch (e) {
+          console.error("Error in iubenda callback for Umami", e);
+        }
+      }
+    }
+  };
+</script>
+<script type="text/javascript" src="https://cs.iubenda.com/autoblocking/2123681.js"></script>
+<script type="text/javascript" src="//cdn.iubenda.com/cs/iubenda_cs.js" charset="UTF-8" async></script>
+<style>
+  /* Fonts are self-hosted (OFL licensed, see assets/fonts), so nothing is
+     loaded from Google before cookie consent. */
+  @font-face { font-family: "Lilita One"; font-weight: 400; font-display: swap; src: url(assets/fonts/lilita-one-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Lilita One"; font-weight: 400; font-display: swap; src: url(assets/fonts/lilita-one-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Nunito"; font-weight: 600 800; font-display: swap; src: url(assets/fonts/nunito-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Nunito"; font-weight: 600 800; font-display: swap; src: url(assets/fonts/nunito-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root {
+    --space: #070a16;
+    --space-2: #0d1226;
+    --panel: #1b2136;
+    --panel-2: #252c45;
+    --line: #3a4466;
+    --heart: #e8283c;
+    --heart-dark: #a8142a;
+    --alarm: #ff2d46;
+    --trace: #5be38a;
+    --warn: #ffd23f;
+    --cf: #f16436;
+    --plate: #d9dde6;
+    --plate-dark: #a9afbf;
+    --text: #ffffff;
+    --soft: #b9c1dd;
+    --ink: #10121c;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Nunito", system-ui, sans-serif;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--space);
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; }
+  code { background: rgba(255,255,255,.1); padding: 1px 6px; border-radius: 6px; font-size: .92em; }
+
+  /* Cartoon text: bold font, thick black outline, drop shadow */
+  .toon {
+    font-family: "Lilita One", "Nunito", sans-serif;
+    font-weight: 400;
+    letter-spacing: .01em;
+    -webkit-text-stroke: .1em #000;
+    paint-order: stroke fill;
+    text-shadow: 0 .07em 0 rgba(0,0,0,.55);
+  }
+  .red { color: var(--alarm); }
+
+  #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+  /* ---------- Top bar ---------- */
+  .lang { position: fixed; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; }
+  .lang button {
+    font-family: "Lilita One", sans-serif; font-size: 15px; cursor: pointer;
+    color: #fff; background: rgba(0,0,0,.55); border: 2px solid rgba(255,255,255,.5);
+    border-radius: 10px; padding: 4px 10px;
+  }
+  .lang button[aria-pressed="true"] { background: var(--heart); border-color: #fff; -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
+
+  /* The tile from the game's HUD, following you down the page */
+  .tile {
+    position: fixed; top: 12px; left: 12px; z-index: 30;
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px;
+    background: #1c1f2b; border: 3px solid #000; border-radius: 14px;
+    box-shadow: inset 0 0 0 2px #5c6378, 0 4px 0 rgba(0,0,0,.45);
+    opacity: 0; transform: translateY(-12px); transition: opacity .3s, transform .3s;
+    text-decoration: none;
+  }
+  .tile.show { opacity: 1; transform: none; }
+  .tile svg { width: 30px; }
+  .tile b { font-family: "Lilita One"; font-weight: 400; font-size: 22px; min-width: 2.2ch; }
+  .tile small { font-family: "Lilita One"; font-size: 11px; color: var(--soft); margin-left: -4px; align-self: flex-end; margin-bottom: 6px; }
+
+  /* ---------- Heart (drawn like the mod's sprite) ---------- */
+  .heart { display: block; overflow: visible; }
+  .heart { --hc: var(--heart); }
+  .heart.flat { --hc: #6b7186; }
+  .beat { animation: beat .28s ease-out; }
+  @keyframes beat { 0% { transform: scale(1); } 30% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 90px 16px 210px; text-align: center; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 38%, rgba(232,40,60,.22), transparent 60%);
+  }
+  .hero-heart { position: relative; display: flex; align-items: center; gap: 18px; }
+  .hero-heart svg { width: clamp(110px, 16vw, 170px); filter: drop-shadow(0 0 40px rgba(232,40,60,.55)); }
+  .hero-bpm { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+  .hero-bpm b { font-size: clamp(64px, 10vw, 110px); line-height: .85; min-width: 2.2ch; transition: color .3s; }
+  .hero-bpm span { font-size: clamp(18px, 2.4vw, 26px); color: var(--soft); }
+  .spike-tag {
+    position: absolute; top: -14px; right: -34px; transform: rotate(8deg) scale(0);
+    font-family: "Lilita One"; font-size: 18px; color: #fff; background: var(--alarm);
+    border: 3px solid #000; border-radius: 10px; padding: 2px 10px;
+    -webkit-text-stroke: 3px #000; paint-order: stroke fill; transition: transform .25s cubic-bezier(.3,1.6,.5,1);
+  }
+  .spiking .spike-tag { transform: rotate(8deg) scale(1); }
+  .spiking .hero-bpm b { color: var(--alarm); }
+
+  .hero h1 { font-size: clamp(44px, 8vw, 96px); line-height: .95; margin: 34px 0 14px; }
+  .hero p.lead { font-size: clamp(18px, 2.3vw, 22px); color: var(--soft); max-width: 640px; margin: 0 auto 30px; line-height: 1.45; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer;
+    font-family: "Lilita One", sans-serif; font-size: 23px; color: #fff;
+    padding: 13px 26px; border-radius: 16px; border: 4px solid #000;
+    -webkit-text-stroke: 5px #000; paint-order: stroke fill;
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,.28), inset 0 4px 0 rgba(255,255,255,.3), 0 6px 0 rgba(0,0,0,.5);
+    transition: transform .08s;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.03); }
+  .btn:active { transform: translateY(2px) scale(.98); }
+  .btn small { font-size: 14px; opacity: .9; }
+  .btn-red { background: linear-gradient(#ff5468, #c8172d); }
+  .btn-cf { background: linear-gradient(#ff8a5c, #e04e1f); }
+  .btn-dark { background: linear-gradient(#4a5478, #2a3150); }
+  .btn svg { height: 26px; width: auto; flex: none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
+  .hero-note { margin-top: 18px; color: var(--soft); font-size: 15px; }
+
+  .polygraph {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 170px;
+    background: linear-gradient(transparent, rgba(4,6,14,.85) 40%);
+    border-top: 1px solid rgba(91,227,138,.18);
+  }
+  .polygraph canvas { width: 100%; height: 100%; display: block; }
+  .scroll-hint { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 14px; color: var(--soft); opacity: .8; white-space: nowrap; }
+
+  /* ---------- Sections ---------- */
+  section { padding: 90px 16px; position: relative; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .section-title { font-size: clamp(36px, 5.2vw, 58px); line-height: 1.05; text-align: center; margin: 0 0 12px; }
+  .section-lead { text-align: center; color: var(--soft); font-size: 19px; line-height: 1.5; max-width: 680px; margin: 0 auto 46px; }
+  .alt { background: linear-gradient(rgba(13,18,38,.9), rgba(7,10,22,.9)); }
+
+  .panel {
+    background: var(--panel); border: 3px solid #000; border-radius: 22px; padding: 24px;
+    box-shadow: inset 0 0 0 2px var(--line), 0 8px 0 rgba(0,0,0,.45);
+  }
+
+  /* ---------- Meeting demo ---------- */
+  .meeting {
+    max-width: 960px; margin: 0 auto; padding: 22px 22px 18px; border-radius: 26px;
+    background: #5a5f6e; border: 4px solid #000;
+    box-shadow: inset 0 0 0 5px #7a8092, 0 0 0 10px var(--heart-dark), 0 0 0 14px #000, 0 18px 40px rgba(0,0,0,.6);
+  }
+  .meeting-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 2px 4px 16px; }
+  .meeting-head h3 { margin: 0; font-size: clamp(22px, 3.4vw, 36px); }
+  .meeting-head .timer { font-family: "Lilita One"; font-size: 18px; white-space: nowrap; }
+  .plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .plate {
+    position: relative; display: flex; align-items: center; gap: 12px; min-height: 92px; min-width: 0; padding: 10px 12px;
+    background: linear-gradient(var(--plate), #c4c9d5); border: 3px solid #000; border-radius: 12px;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.12); cursor: pointer; text-align: left; font: inherit; color: inherit;
+    transition: transform .1s, box-shadow .3s, filter .3s;
+  }
+  .plate:hover:not(:disabled) { transform: translateY(-2px); }
+  .plate:disabled { cursor: default; }
+  .plate.alarm { animation: glow 1s ease-in-out infinite; }
+  @keyframes glow {
+    0%, 100% { box-shadow: inset 0 -4px 0 rgba(0,0,0,.12), 0 0 0 0 rgba(255,45,70,0); }
+    50% { box-shadow: inset 0 -4px 0 rgba(0,0,0,.12), 0 0 0 5px rgba(255,45,70,.55), 0 0 26px 6px rgba(255,45,70,.7); }
+  }
+  .plate.out { filter: grayscale(.8) brightness(.75); }
+  .plate .who { width: 46px; height: 46px; flex: none; border-radius: 50%; border: 3px solid #000; background: var(--pc); box-shadow: inset -6px -6px 0 rgba(0,0,0,.25); }
+  .plate .info { flex: 1; min-width: 0; }
+  .plate .row { display: flex; align-items: center; gap: 6px; height: 24px; }
+  .plate .row svg.heart { width: 20px; }
+  .plate .bpm { font-family: "Lilita One"; font-size: 19px; color: #fff; -webkit-text-stroke: 3px #000; paint-order: stroke fill; min-width: 2.2ch; }
+  .plate .unit { font-family: "Lilita One"; font-size: 11px; color: #3b3f4d; margin-top: 4px; }
+  .plate canvas { flex: 1; min-width: 40px; height: 22px; }
+  .plate .name { font-family: "Lilita One"; font-size: 23px; color: #fff; -webkit-text-stroke: 4px #000; paint-order: stroke fill; line-height: 1.1; margin-top: 2px; }
+  .plate.alarm .bpm { color: var(--alarm); }
+  .plate .stamp {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%) rotate(-10deg) scale(0);
+    font-family: "Lilita One"; font-size: 17px; padding: 2px 9px; border: 3px solid #000; border-radius: 8px;
+    -webkit-text-stroke: 3px #000; paint-order: stroke fill; color: #fff; transition: transform .3s cubic-bezier(.3,1.6,.5,1);
+  }
+  .plate .stamp.show { transform: translateY(-50%) rotate(-10deg) scale(1); }
+  .stamp.good { background: var(--trace); }
+  .stamp.bad { background: var(--alarm); }
+  .meeting-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 4px 2px; min-height: 48px; }
+  .verdict { font-family: "Lilita One"; font-size: 20px; -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
+  .btn-small { font-size: 18px; padding: 8px 18px; border-radius: 12px; border-width: 3px; -webkit-text-stroke: 4px #000; }
+  .demo-note { text-align: center; color: var(--soft); max-width: 680px; margin: 34px auto 0; line-height: 1.55; font-size: 15px; }
+
+  /* ---------- Feature rows with screenshots ---------- */
+  .rows { display: grid; gap: 70px; }
+  .feature { display: grid; grid-template-columns: 1.15fr 1fr; gap: 44px; align-items: center; }
+  .feature:nth-child(even) .shot { order: 2; }
+  .shot { border-radius: 18px; border: 3px solid #000; box-shadow: 0 0 0 3px var(--line), 0 16px 40px rgba(0,0,0,.6); }
+  .feature h3 { font-size: clamp(28px, 3.4vw, 40px); margin: 0 0 12px; line-height: 1.05; }
+  .feature p { margin: 0; color: var(--soft); font-size: 18px; line-height: 1.6; }
+  .kicker { display: inline-block; font-family: "Lilita One"; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--trace); margin-bottom: 8px; }
+  .feature:nth-child(3) .kicker { color: var(--alarm); }
+
+  /* ---------- How sharing works ---------- */
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; max-width: 960px; margin: 0 auto; }
+  .node { text-align: center; padding: 26px 18px; }
+  .node .icon { width: 64px; height: 64px; margin: 0 auto 12px; }
+  .node h4 { margin: 0 0 6px; font-size: 22px; }
+  .node p { margin: 0; color: var(--soft); line-height: 1.45; font-size: 15px; }
+  .wire { position: relative; width: 70px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .wire::after {
+    content: ""; position: absolute; top: 0; left: -20px; width: 20px; height: 100%; border-radius: 3px;
+    background: var(--heart); box-shadow: 0 0 10px var(--heart); animation: pulse-run 1.2s linear infinite;
+  }
+  @keyframes pulse-run { to { left: 100%; } }
+
+  /* ---------- Cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card h3 { font-size: 22px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+  .card h3 span.e { font-size: 26px; -webkit-text-stroke: 0; }
+  .card p { margin: 0; color: var(--soft); line-height: 1.5; }
+
+  /* ---------- Steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
+  .step { position: relative; padding: 32px 20px 22px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; top: -22px; left: 20px; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center; font-family: "Lilita One"; font-size: 26px;
+    background: linear-gradient(#ff5468, #c8172d); border: 4px solid #000; -webkit-text-stroke: 4px #000; paint-order: stroke fill;
+  }
+  .step h3 { font-size: 22px; margin: 0 0 8px; }
+  .step p { margin: 0; line-height: 1.5; color: var(--soft); }
+  .note { max-width: 780px; margin: 34px auto 0; text-align: center; color: var(--soft); line-height: 1.55; }
+  .note b { color: var(--warn); }
+
+  /* ---------- FAQ ---------- */
+  .faq { max-width: 800px; margin: 0 auto; display: grid; gap: 14px; }
+  details.panel { padding: 0; }
+  summary { cursor: pointer; list-style: none; padding: 18px 22px; font-size: 21px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; float: right; }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 0; padding: 0 22px 20px; line-height: 1.55; color: var(--soft); }
+
+  /* ---------- Final call ---------- */
+  .cta { text-align: center; }
+  .cta .heart-big { width: 90px; margin: 0 auto 18px; }
+
+  footer { padding: 50px 16px 60px; text-align: center; color: var(--soft); border-top: 1px solid rgba(255,255,255,.06); }
+  footer .links { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+  footer img { width: 56px; border-radius: 14px; margin: 0 auto; }
+  footer .legal { display: flex; gap: 6px 16px; justify-content: center; flex-wrap: wrap; font-size: 14px; margin: 18px 0 8px; }
+  footer .legal a { color: var(--soft); }
+  footer small { display: block; font-size: 13px; opacity: .8; max-width: 680px; margin: 0 auto; line-height: 1.5; }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s, transform .7s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feature, .cards { grid-template-columns: 1fr; gap: 22px; }
+    .feature:nth-child(even) .shot { order: 0; }
+    .steps { grid-template-columns: 1fr 1fr; gap: 36px 20px; }
+    .flow { grid-template-columns: 1fr; }
+    .wire { width: 6px; height: 40px; margin: 0 auto; }
+    .wire::after { width: 100%; height: 14px; left: 0; top: -14px; animation-name: pulse-down; }
+    @keyframes pulse-down { to { top: 100%; } }
+  }
+  @media (max-width: 560px) {
+    .plates, .steps { grid-template-columns: 1fr; }
+    .spike-tag { right: -10px; }
+    .tile { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<!-- One heart shape, reused everywhere (same look as the mod's sprite) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="heart" viewBox="-6 -6 112 102">
+      <path d="M50 88C20 66 3 50 3 29 3 14 15 3 29 3c10 0 17 5 21 13 4-8 11-13 21-13 14 0 26 11 26 26 0 21-17 37-47 59Z" fill="#000" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+      <path fill="var(--hc, #e8283c)" d="M50 88C20 66 3 50 3 29 3 14 15 3 29 3c10 0 17 5 21 13 4-8 11-13 21-13 14 0 26 11 26 26 0 21-17 37-47 59Z"/>
+      <path d="M50 88C20 66 3 50 3 29c0-3 .5-6 1.4-8.6C8 38 24 54 50 74c26-20 42-36 45.6-53.6.9 2.6 1.4 5.6 1.4 8.6 0 21-17 37-47 59Z" fill="#000" opacity=".22"/>
+      <rect x="17" y="17" width="11" height="26" rx="5.5" fill="#fff" transform="rotate(38 22 30)"/>
+    </symbol>
+    <symbol id="anvil" viewBox="0 0 64 44">
+      <path d="M3 7h39c7 0 15-2 19-6v9c-4 6-11 10-19 11v6l6 6v8H16v-8l6-6v-6C12 20 5 14 3 7Z" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="tile" id="tile" href="#top" aria-label="Back to top">
+  <svg class="heart" data-heart viewBox="-6 -6 112 102"><use href="#heart"/></svg>
+  <b class="toon" data-bpm>78</b><small>BPM</small>
+</a>
+<div class="lang" role="group" aria-label="Language">
+  <button type="button" data-lang="en" aria-pressed="true">EN</button>
+  <button type="button" data-lang="de" aria-pressed="false">DE</button>
+</div>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero-heart" id="heroHeart" aria-label="Live heart rate example">
+    <svg class="heart" data-heart viewBox="-6 -6 112 102"><use href="#heart"/></svg>
+    <div class="hero-bpm">
+      <b class="toon" data-bpm>78</b>
+      <span class="toon">BPM</span>
+    </div>
+    <div class="spike-tag" data-i18n="hero.spike">SPIKE!</div>
+  </div>
+
+  <h1 class="toon"><span data-i18n="hero.title1">Who's lying?</span><br><span class="red" data-i18n="hero.title2">Their pulse knows.</span></h1>
+  <p class="lead" data-i18n="hero.lead">SusRate puts every player's real heart rate right on their name plate in Among Us meetings. "I was in Electrical" sounds a lot less convincing at 130 BPM.</p>
+  <div class="buttons">
+    <a class="btn btn-red" href="https://github.com/HypeRate/SusRate/releases/download/v0.1.0/SusRate-v0.1.0-x64.zip">
+      <span data-i18n="hero.download">Download</span> <small>.zip</small>
+    </a>
+    <a class="btn btn-cf" href="https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings" target="_blank" rel="noopener">
+      <svg viewBox="0 0 64 44" aria-hidden="true"><use href="#anvil"/></svg><span>CurseForge</span>
+    </a>
+  </div>
+  <p class="hero-note" data-i18n="hero.note">Free · PC (Steam, Epic, Microsoft Store) · Works on the official servers</p>
+
+  <div class="polygraph" aria-hidden="true"><canvas id="poly"></canvas></div>
+  <a class="scroll-hint" href="#demo" data-i18n="hero.scroll">Meeting called. Scroll down ↓</a>
+</header>
+
+<!-- ============ MEETING DEMO ============ -->
+<section id="demo">
+  <div class="wrap">
+    <h2 class="section-title toon reveal" data-i18n="demo.title">Try the lie detector</h2>
+    <p class="section-lead reveal" data-i18n="demo.lead">One of them is lying. Watch the hearts, the numbers and the traces. When a plate starts to glow red, someone's pulse just jumped. Click a plate to vote.</p>
+
+    <div class="meeting reveal" id="meeting">
+      <div class="meeting-head">
+        <h3 class="toon" data-i18n="demo.question">Who is lying?</h3>
+        <div class="timer toon"><span data-i18n="demo.timer">Voting ends in:</span> <span id="timer">30</span>s</div>
+      </div>
+      <div class="plates" id="plates"></div>
+      <div class="meeting-foot">
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+        <button type="button" class="btn btn-dark btn-small" id="again" hidden data-i18n="demo.again">Next meeting</button>
+      </div>
+    </div>
+    <p class="demo-note reveal" data-i18n="demo.note">Simulated heart rates for this demo. In the game these are your friends' real ones – and they don't get to pick when their heart races.</p>
+  </div>
+</section>
+
+<!-- ============ FEATURES WITH SCREENSHOTS ============ -->
+<section class="alt" id="features">
+  <div class="wrap">
+    <h2 class="section-title toon reveal" data-i18n="feat.title">Straight from the game</h2>
+    <p class="section-lead reveal" data-i18n="feat.lead">Real screenshots, real heart rates. SusRate fits into the game's own look, so it feels like it was always there.</p>
+    <div class="rows">
+      <div class="feature reveal">
+        <img class="shot" src="assets/shots/1-meeting-lie-detector.jpg" alt="Meeting with heart, BPM and polygraph trace above each player's name" loading="lazy" width="1400" height="721">
+        <div>
+          <span class="kicker" data-i18n="r1.k">Lie detector</span>
+          <h3 class="toon" data-i18n="r1.t">A polygraph on every name plate</h3>
+          <p data-i18n="r1.d">In every meeting, each player gets a beating heart, their live BPM and a thin trace of the last 20 seconds – right above their name, clear of the vote icons.</p>
+        </div>
+      </div>
+      <div class="feature reveal">
+        <img class="shot" src="assets/shots/4-lobby-heart-tile.jpg" alt="Heart tile next to the chat and settings buttons in the lobby" loading="lazy" width="1400" height="721">
+        <div>
+          <span class="kicker" data-i18n="r2.k">Heart tile</span>
+          <h3 class="toon" data-i18n="r2.t">Your own pulse, top right</h3>
+          <p data-i18n="r2.d">A little tile next to the chat and settings buttons, in their style, beating at your real heart rate – in the lobby and during the round. Click it to open the SusRate panel.</p>
+        </div>
+      </div>
+      <div class="feature reveal">
+        <img class="shot" src="assets/shots/0-lie-detector-closeup.jpg" alt="Voting results with heart rates on each name plate" loading="lazy" width="1400" height="336">
+        <div>
+          <span class="kicker" data-i18n="r3.k">Spike alarm</span>
+          <h3 class="toon" data-i18n="r3.t">+15 BPM? The plate lights up.</h3>
+          <p data-i18n="r3.d">If someone's heart rate climbs 15 beats or more within ten seconds, their number and trace turn red and a red glow pulses around their plate. Good luck staying calm now.</p>
+        </div>
+      </div>
+      <div class="feature reveal">
+        <img class="shot" src="assets/shots/3-settings-panel.jpg" alt="The SusRate panel with HypeRate ID field and CONNECT button" loading="lazy" width="1400" height="721">
+        <div>
+          <span class="kicker" data-i18n="r4.k">Setup</span>
+          <h3 class="toon" data-i18n="r4.t">Type your ID once. Done.</h3>
+          <p data-i18n="r4.d">The SusRate panel opens by itself in your first lobby. Enter your HypeRate ID, hit CONNECT, and SusRate remembers it. No extra program on your PC.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW SHARING WORKS ============ -->
+<section id="how">
+  <div class="wrap">
+    <h2 class="section-title toon reveal" data-i18n="how.title">How your heart gets into the meeting</h2>
+    <p class="section-lead reveal" data-i18n="how.lead">Heart rates travel through HypeRate, not through the game. That's why SusRate works on the official servers without getting anyone kicked.</p>
+    <div class="flow reveal">
+      <div class="panel node">
+        <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="4" width="28" height="56" rx="6" fill="#2a3150" stroke="#000" stroke-width="3"/><rect x="12" y="14" width="40" height="36" rx="10" fill="#3a4466" stroke="#000" stroke-width="3"/><use href="#heart" x="20" y="21" width="24" height="22"/></svg>
+        <h4 class="toon" data-i18n="how.n1">Your watch</h4>
+        <p data-i18n="how.n1d">HypeRate on your smartwatch, phone or chest strap measures your pulse.</p>
+      </div>
+      <div class="wire" aria-hidden="true"></div>
+      <div class="panel node">
+        <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#2a3150" stroke="#000" stroke-width="3"/><path d="M10 34h12l5-12 7 22 6-16 3 6h11" fill="none" stroke="#5be38a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h4 class="toon">HypeRate</h4>
+        <p data-i18n="how.n2d">SusRate joins a channel for your lobby and gets the heart rates of everyone in it.</p>
+      </div>
+      <div class="wire" aria-hidden="true"></div>
+      <div class="panel node">
+        <svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="12" width="56" height="40" rx="8" fill="#d9dde6" stroke="#000" stroke-width="3"/><use href="#heart" x="11" y="20" width="16" height="14"/><path d="M31 27h6l3-5 4 9 3-4h7" fill="none" stroke="#2fa85a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="38" width="40" height="7" rx="3.5" fill="#7c8296"/></svg>
+        <h4 class="toon" data-i18n="how.n3">Every meeting</h4>
+        <p data-i18n="how.n3d">Each player's BPM lands on their name plate, live, for everyone with SusRate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MORE ============ -->
+<section class="alt" id="more">
+  <div class="wrap">
+    <h2 class="section-title toon reveal" data-i18n="more.title">Good to know</h2>
+    <p class="section-lead reveal" data-i18n="more.lead">Built for game nights with friends – and for streams where chat gets to watch you sweat.</p>
+    <div class="cards">
+      <div class="panel card reveal"><h3 class="toon"><span class="e">🔒</span><span data-i18n="c1.t">Your choice</span></h3><p data-i18n="c1.d">Switch sharing off in the panel and only you see your heart rate.</p></div>
+      <div class="panel card reveal"><h3 class="toon"><span class="e">👥</span><span data-i18n="c2.t">No watch? No problem</span></h3><p data-i18n="c2.d">Players without a heart rate simply show "-- BPM" and play as usual.</p></div>
+      <div class="panel card reveal"><h3 class="toon"><span class="e">🌐</span><span data-i18n="c3.t">Official servers</span></h3><p data-i18n="c3.d">Tested in public and private lobbies on Innersloth's servers. Nobody gets kicked.</p></div>
+      <div class="panel card reveal"><h3 class="toon"><span class="e">⌚</span><span data-i18n="c4.t">Most wearables</span></h3><p data-i18n="c4.d">Anything that works with the HypeRate app: Apple Watch, Wear OS, Garmin, Fitbit, chest straps and more.</p></div>
+      <div class="panel card reveal"><h3 class="toon"><span class="e">💬</span><span data-i18n="c5.t">Chat commands</span></h3><p data-i18n="c5.html">Type <code>/hr YOUR-ID</code> in the chat to connect – only you see it.</p></div>
+      <div class="panel card reveal"><h3 class="toon"><span class="e">🧩</span><span data-i18n="c6.t">Plays nice</span></h3><p data-i18n="c6.d">Runs on BepInEx next to other mods that don't replace the meeting screen.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section id="install">
+  <div class="wrap">
+    <h2 class="section-title toon reveal" data-i18n="install.title">Get it running</h2>
+    <p class="section-lead reveal" data-i18n="install.lead">Takes about two minutes. You need Among Us on PC and HypeRate on your watch or phone.</p>
+    <div class="steps">
+      <div class="panel step reveal"><h3 class="toon" data-i18n="s1.t">Get HypeRate</h3><p data-i18n="s1.html">Install <a href="https://www.hyperate.io/" target="_blank" rel="noopener">HypeRate</a> on your watch or phone and copy your HypeRate ID.</p></div>
+      <div class="panel step reveal"><h3 class="toon" data-i18n="s2.t">Download</h3><p data-i18n="s2.d">Grab the ZIP from here or from CurseForge. BepInEx, the mod loader, is already inside.</p></div>
+      <div class="panel step reveal"><h3 class="toon" data-i18n="s3.t">Unpack</h3><p data-i18n="s3.html">Unpack everything next to <code>Among Us.exe</code>. On Steam: right-click Among Us › Manage › Browse local files.</p></div>
+      <div class="panel step reveal"><h3 class="toon" data-i18n="s4.t">Connect</h3><p data-i18n="s4.d">Start the game (the first start takes a minute or two). In the lobby, enter your ID and click CONNECT.</p></div>
+    </div>
+    <p class="note reveal" data-i18n="install.note"><b>Everyone who should see heart rates needs SusRate.</b> Best in a private lobby with friends. Phone and console versions of Among Us can't load mods.</p>
+    <div class="buttons reveal" style="margin-top: 34px">
+      <a class="btn btn-red" href="https://github.com/HypeRate/SusRate/releases/download/v0.1.0/SusRate-v0.1.0-x64.zip"><span data-i18n="hero.download">Download</span> <small>.zip</small></a>
+      <a class="btn btn-cf" href="https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings" target="_blank" rel="noopener"><svg viewBox="0 0 64 44" aria-hidden="true"><use href="#anvil"/></svg><span>CurseForge</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="alt" id="faq">
+  <div class="wrap">
+    <h2 class="section-title toon reveal" data-i18n="faq.title">Questions</h2>
+    <div class="faq">
+      <details class="panel reveal"><summary class="toon" data-i18n="q1.q">Do the other players need the mod?</summary><p data-i18n="q1.a">Yes. Everyone who wants to see heart rates needs SusRate, and everyone who wants to show theirs needs HypeRate too. Players without it just play as usual and see nothing different.</p></details>
+      <details class="panel reveal"><summary class="toon" data-i18n="q2.q">Will I get kicked or banned?</summary><p data-i18n="q2.a">No. Heart rates travel through HypeRate, not through the game's network, so the official servers never see anything unusual. We tested it on Innersloth's servers.</p></details>
+      <details class="panel reveal"><summary class="toon" data-i18n="q3.q">Is it free?</summary><p data-i18n="q3.a">Yes, the mod is free and open source. You just need the HypeRate app for your heart rate.</p></details>
+      <details class="panel reveal"><summary class="toon" data-i18n="q4.q">Does it work on phone or console?</summary><p data-i18n="q4.a">No. Only the PC version (Steam, Epic, Microsoft Store) can load mods. Your heart rate itself can come from any watch or phone that works with HypeRate.</p></details>
+      <details class="panel reveal"><summary class="toon" data-i18n="q5.q">Isn't that cheating?</summary><p data-i18n="q5.a">Only if staying calm is cheating. Everyone in the lobby opts in, and anyone can switch sharing off. It's a party twist, not an advantage you can hide.</p></details>
+      <details class="panel reveal"><summary class="toon" data-i18n="q6.q">How do I uninstall it?</summary><p data-i18n="q6.html">Delete the <code>SusRate</code> folder, <code>winhttp.dll</code> and <code>doorstop_config.ini</code> from your Among Us folder.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap reveal">
+    <svg class="heart heart-big" data-heart viewBox="-6 -6 112 102" aria-hidden="true"><use href="#heart"/></svg>
+    <h2 class="section-title toon"><span data-i18n="cta.title">Next meeting, nobody hides.</span></h2>
+    <div class="buttons" style="margin-top: 26px">
+      <a class="btn btn-red" href="https://github.com/HypeRate/SusRate/releases/download/v0.1.0/SusRate-v0.1.0-x64.zip"><span data-i18n="hero.download">Download</span> <small>.zip</small></a>
+      <a class="btn btn-cf" href="https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings" target="_blank" rel="noopener"><svg viewBox="0 0 64 44" aria-hidden="true"><use href="#anvil"/></svg><span>CurseForge</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <img src="assets/logo.png" alt="SusRate">
+  <div class="links">
+    <a href="https://www.hyperate.io">hyperate.io</a>
+    <a href="https://discord.gg/wQZu5HunUF">Discord</a>
+    <a href="https://github.com/HypeRate/SusRate">GitHub</a>
+    <a href="https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings">CurseForge</a>
+  </div>
+  <div class="legal">
+    <a href="https://www.iubenda.com/privacy-policy/74477999" target="_blank" rel="noopener" data-i18n="legal.imprint">Imprint</a>
+    <a href="https://www.iubenda.com/terms-and-conditions/74477999" target="_blank" rel="noopener" data-i18n="legal.terms">Terms &amp; Conditions</a>
+    <a href="https://www.iubenda.com/privacy-policy/74477999" target="_blank" rel="noopener" data-i18n="legal.privacy">Privacy Policy</a>
+    <a href="https://www.iubenda.com/privacy-policy/74477999/cookie-policy" target="_blank" rel="noopener" data-i18n="legal.cookies">Cookie Policy</a>
+    <a href="#" class="iubenda-cs-preferences-link" data-i18n="legal.prefs">Cookie settings</a>
+  </div>
+  <small data-i18n="footer.note">crafted with 🖤 in Austria · © 2026 HypeRate. Among Us is a game by Innersloth LLC. This mod is not affiliated with or endorsed by Innersloth.</small>
+</footer>
+
+<script>
+(function () {
+  // ---------- Translations (English is the text in the page itself) ----------
+  var T = {
+    de: {
+      "hero.spike": "SPIKE!",
+      "hero.title1": "Wer lügt?",
+      "hero.title2": "Der Puls weiß es.",
+      "hero.lead": "SusRate zeigt den echten Puls jedes Spielers direkt auf seinem Namensschild in den Among-Us-Meetings. „Ich war in Electrical“ klingt bei 130 BPM gleich viel weniger überzeugend.",
+      "hero.download": "Download",
+      "hero.note": "Kostenlos · PC (Steam, Epic, Microsoft Store) · Läuft auf den offiziellen Servern",
+      "hero.scroll": "Meeting einberufen. Scroll runter ↓",
+      "demo.title": "Probier den Lügendetektor",
+      "demo.lead": "Einer von ihnen lügt. Achte auf die Herzen, die Zahlen und die Kurven. Fängt ein Schild an, rot zu leuchten, ist gerade jemandes Puls hochgeschossen. Klick auf ein Schild, um abzustimmen.",
+      "demo.question": "Wer lügt?",
+      "demo.timer": "Abstimmung endet in:",
+      "demo.again": "Nächstes Meeting",
+      "demo.note": "Simulierte Pulswerte für diese Demo. Im Spiel sind es die echten deiner Freunde – und die können sich nicht aussuchen, wann ihr Herz rast.",
+      "demo.right": "Erwischt! {n} hat gelogen.",
+      "demo.wrong": "Falsch! {n} war ehrlich. {l} hat gelogen.",
+      "demo.skip": "Zeit um! {l} hat gelogen.",
+      "demo.liar": "LÜGNER", "demo.honest": "EHRLICH",
+      "feat.title": "Direkt aus dem Spiel",
+      "feat.lead": "Echte Screenshots, echte Pulswerte. SusRate passt sich dem Look des Spiels an, als wäre es schon immer da gewesen.",
+      "r1.k": "Lügendetektor", "r1.t": "Ein Polygraph auf jedem Namensschild",
+      "r1.d": "In jedem Meeting bekommt jeder Spieler ein schlagendes Herz, seinen Live-Puls und eine dünne Kurve der letzten 20 Sekunden – direkt über dem Namen, frei von den Stimm-Icons.",
+      "r2.k": "Herz-Kachel", "r2.t": "Dein eigener Puls, oben rechts",
+      "r2.d": "Eine kleine Kachel neben den Chat- und Einstellungs-Buttons, in ihrem Stil, die in deinem echten Puls schlägt – in der Lobby und während der Runde. Ein Klick öffnet das SusRate-Panel.",
+      "r3.k": "Spike-Alarm", "r3.t": "+15 BPM? Das Schild leuchtet auf.",
+      "r3.d": "Steigt der Puls von jemandem um 15 Schläge oder mehr in zehn Sekunden, werden Zahl und Kurve rot und ein rotes Leuchten pulsiert um sein Schild. Viel Glück beim Ruhigbleiben.",
+      "r4.k": "Einrichtung", "r4.t": "ID einmal eintippen. Fertig.",
+      "r4.d": "Das SusRate-Panel öffnet sich in deiner ersten Lobby von selbst. HypeRate-ID eintragen, CONNECT drücken, SusRate merkt sie sich. Kein extra Programm auf dem PC.",
+      "how.title": "So kommt dein Herz ins Meeting",
+      "how.lead": "Die Pulswerte laufen über HypeRate, nicht über das Spiel. Deshalb funktioniert SusRate auf den offiziellen Servern, ohne dass jemand gekickt wird.",
+      "how.n1": "Deine Uhr", "how.n1d": "HypeRate auf deiner Smartwatch, deinem Handy oder Brustgurt misst deinen Puls.",
+      "how.n2d": "SusRate tritt einem Kanal für deine Lobby bei und bekommt die Pulswerte aller darin.",
+      "how.n3": "Jedes Meeting", "how.n3d": "Der Puls jedes Spielers landet live auf seinem Namensschild, für alle mit SusRate.",
+      "more.title": "Gut zu wissen",
+      "more.lead": "Gemacht für Spieleabende mit Freunden – und für Streams, in denen der Chat dir beim Schwitzen zusehen will.",
+      "c1.t": "Deine Entscheidung", "c1.d": "Schalte das Teilen im Panel aus, dann siehst nur du deinen Puls.",
+      "c2.t": "Keine Uhr? Kein Problem", "c2.d": "Spieler ohne Puls zeigen einfach „-- BPM“ und spielen ganz normal.",
+      "c3.t": "Offizielle Server", "c3.d": "Getestet in öffentlichen und privaten Lobbys auf den Servern von Innersloth. Niemand wird gekickt.",
+      "c4.t": "Fast jedes Wearable", "c4.d": "Alles, was mit der HypeRate-App läuft: Apple Watch, Wear OS, Garmin, Fitbit, Brustgurte und mehr.",
+      "c5.t": "Chat-Befehle", "c5.html": "Tipp <code>/hr DEINE-ID</code> in den Chat, um dich zu verbinden – nur du siehst das.",
+      "c6.t": "Verträgt sich", "c6.d": "Läuft mit BepInEx neben anderen Mods, die den Meeting-Bildschirm nicht ersetzen.",
+      "install.title": "So bekommst du sie",
+      "install.lead": "Dauert etwa zwei Minuten. Du brauchst Among Us auf dem PC und HypeRate auf deiner Uhr oder deinem Handy.",
+      "s1.t": "HypeRate holen", "s1.html": "Installier <a href=\"https://www.hyperate.io/\" target=\"_blank\" rel=\"noopener\">HypeRate</a> auf deiner Uhr oder deinem Handy und kopier deine HypeRate-ID.",
+      "s2.t": "Herunterladen", "s2.d": "Lade die ZIP hier oder bei CurseForge herunter. BepInEx, der Mod-Loader, ist schon drin.",
+      "s3.t": "Entpacken", "s3.html": "Entpack alles neben die <code>Among Us.exe</code>. Bei Steam: Rechtsklick auf Among Us › Verwalten › Lokale Dateien durchsuchen.",
+      "s4.t": "Verbinden", "s4.d": "Starte das Spiel (der erste Start dauert ein, zwei Minuten). In der Lobby deine ID eintragen und CONNECT klicken.",
+      "install.note": "<b>Jeder, der Pulswerte sehen soll, braucht SusRate.</b> Am besten in einer privaten Lobby mit Freunden. Die Handy- und Konsolenversionen von Among Us können keine Mods laden.",
+      "faq.title": "Fragen",
+      "q1.q": "Brauchen die anderen auch die Mod?", "q1.a": "Ja. Wer Pulswerte sehen will, braucht SusRate, und wer seinen zeigen will, zusätzlich HypeRate. Spieler ohne Mod spielen ganz normal und merken nichts.",
+      "q2.q": "Werde ich gekickt oder gebannt?", "q2.a": "Nein. Die Pulswerte laufen über HypeRate, nicht über das Netzwerk des Spiels, die offiziellen Server sehen also nichts Ungewöhnliches. Wir haben es auf den Servern von Innersloth getestet.",
+      "q3.q": "Kostet das was?", "q3.a": "Nein, die Mod ist kostenlos und Open Source. Du brauchst nur die HypeRate-App für deinen Puls.",
+      "q4.q": "Läuft das auf Handy oder Konsole?", "q4.a": "Nein. Nur die PC-Version (Steam, Epic, Microsoft Store) kann Mods laden. Dein Puls selbst kann von jeder Uhr und jedem Handy kommen, das mit HypeRate funktioniert.",
+      "q5.q": "Ist das nicht Cheaten?", "q5.a": "Nur wenn Ruhigbleiben Cheaten ist. Alle in der Lobby machen freiwillig mit, und jeder kann das Teilen ausschalten. Ein Party-Twist, kein heimlicher Vorteil.",
+      "q6.q": "Wie deinstalliere ich sie?", "q6.html": "Lösch den Ordner <code>SusRate</code>, die <code>winhttp.dll</code> und die <code>doorstop_config.ini</code> aus deinem Among-Us-Ordner.",
+      "cta.title": "Im nächsten Meeting versteckt sich keiner.",
+      "footer.note": "crafted with 🖤 in Austria · © 2026 HypeRate. Among Us ist ein Spiel von Innersloth LLC. Diese Mod steht in keiner Verbindung zu Innersloth und wird nicht von Innersloth unterstützt.",
+      "legal.imprint": "Impressum", "legal.terms": "AGB", "legal.privacy": "Datenschutz",
+      "legal.cookies": "Cookie-Richtlinie", "legal.prefs": "Cookie-Einstellungen"
+    },
+    en: {
+      "demo.right": "Caught! {n} was lying.",
+      "demo.wrong": "Wrong! {n} was honest. {l} was lying.",
+      "demo.skip": "Time's up! {l} was lying.",
+      "demo.liar": "LIAR", "demo.honest": "HONEST"
+    }
+  };
+
+  var original = {};
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    original[el.getAttribute("data-i18n")] = el.innerHTML;
+  });
+  var lang = "en";
+  function t(key) { return (lang === "de" ? T.de[key] : T.en[key] || original[key]) || ""; }
+  function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      var text = l === "en" ? original[key] : T.de[key];
+      if (text != null) el.innerHTML = text;
+    });
+    document.querySelectorAll(".lang button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.lang === l));
+    });
+    try { localStorage.setItem("lang", l); } catch (e) {}
+    if (window.__refreshVerdict) window.__refreshVerdict();
+  }
+  document.querySelectorAll(".lang button").forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.dataset.lang); });
+  });
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function fit(c) {
+    var r = c.getBoundingClientRect();
+    c.width = Math.max(1, Math.round(r.width * DPR));
+    c.height = Math.max(1, Math.round(r.height * DPR));
+  }
+  function pulse(el) {
+    if (reduce) return;
+    el.classList.remove("beat"); void el.getBoundingClientRect(); el.classList.add("beat");
+  }
+
+  // ---------- Starfield ----------
+  var sky = document.getElementById("stars"), sctx = sky.getContext("2d"), stars = [];
+  function makeStars() {
+    fit(sky); stars = [];
+    var n = Math.round(sky.width * sky.height / (5200 * DPR * DPR));
+    for (var i = 0; i < n; i++) stars.push({ x: Math.random() * sky.width, y: Math.random() * sky.height, z: Math.random() * .9 + .1, tw: Math.random() * 6.28 });
+  }
+  function drawStars(time) {
+    sctx.clearRect(0, 0, sky.width, sky.height);
+    var scroll = window.scrollY * DPR;
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var y = ((s.y - scroll * s.z * .25) % sky.height + sky.height) % sky.height;
+      var x = reduce ? s.x : (s.x + time * .004 * s.z * DPR) % sky.width;
+      var a = .35 + .55 * s.z * (.75 + .25 * Math.sin(time / 700 + s.tw));
+      sctx.fillStyle = "rgba(220,230,255," + a.toFixed(2) + ")";
+      sctx.fillRect(x, y, s.z * 2 * DPR, s.z * 2 * DPR);
+    }
+  }
+  makeStars();
+  window.addEventListener("resize", makeStars);
+
+  // ---------- Hero heart + polygraph ----------
+  var heroHeart = document.getElementById("heroHeart");
+  var bpmEls = document.querySelectorAll("[data-bpm]");
+  var heartEls = document.querySelectorAll("[data-heart]");
+  var hpending = 0, bpm = 78, target = 78, spikeUntil = 0, nextSpike = performance.now() + 6000;
+
+  function heroTick() {
+    var now = performance.now();
+    if (now > nextSpike && now > spikeUntil) {
+      target = 118 + Math.round(Math.random() * 18);
+      spikeUntil = now + 4500;
+      nextSpike = now + 11000 + Math.random() * 6000;
+    } else if (now > spikeUntil) {
+      target = 74 + Math.round(Math.random() * 10);
+    }
+    bpm += (target - bpm) * (now < spikeUntil ? .45 : .18);
+    var shown = Math.round(bpm);
+    bpmEls.forEach(function (e) { e.textContent = shown; });
+    heroHeart.classList.toggle("spiking", now < spikeUntil && bpm > 105);
+  }
+  setInterval(heroTick, 700);
+  (function beat() {
+    heartEls.forEach(pulse);
+    hpending = 1;
+    setTimeout(beat, 60000 / bpm);
+  })();
+
+  // The polygraph: a scrolling ECG-like line, one complex per real beat
+  var poly = document.getElementById("poly"), pctx = poly.getContext("2d");
+  var samples = [], phase = 1;
+  fit(poly);
+  window.addEventListener("resize", function () { fit(poly); prefill(); });
+  function ecg(p) {
+    // p in 0..1 through one beat complex; returns -1..1
+    if (p < .08) return Math.sin(p / .08 * Math.PI) * .12;
+    if (p < .14) return 0;
+    if (p < .17) return -.18;
+    if (p < .21) return 1;
+    if (p < .25) return -.35;
+    if (p < .36) return 0;
+    if (p < .5) return Math.sin((p - .36) / .14 * Math.PI) * .22;
+    return 0;
+  }
+  function sample() {
+    if (hpending) { phase = 0; hpending = 0; }
+    var v = phase < 1 ? ecg(phase) : 0;
+    phase += .028;
+    return v + (Math.random() - .5) * .03 + Math.sin(performance.now() / 900) * .04;
+  }
+  function prefill() {
+    // Start with a full trace instead of an empty strip
+    samples = [];
+    var n = Math.ceil(poly.width / (2 * DPR)) + 2;
+    for (var i = 0; i < n; i++) { if (i % 90 === 40) hpending = 1; samples.push(sample()); }
+  }
+  prefill();
+  function drawPoly() {
+    var w = poly.width, h = poly.height, step = 2 * DPR;
+    var perFrame = 2;
+    for (var k = 0; k < perFrame; k++) samples.push(sample());
+    var max = Math.ceil(w / step) + 2;
+    while (samples.length > max) samples.shift();
+    pctx.clearRect(0, 0, w, h);
+    // grid
+    pctx.strokeStyle = "rgba(91,227,138,.07)"; pctx.lineWidth = 1;
+    for (var gx = (w - (samples.length * step) % (24 * DPR)); gx > 0; gx -= 24 * DPR) { pctx.beginPath(); pctx.moveTo(gx, 0); pctx.lineTo(gx, h); pctx.stroke(); }
+    for (var gy = 0; gy < h; gy += 24 * DPR) { pctx.beginPath(); pctx.moveTo(0, gy); pctx.lineTo(w, gy); pctx.stroke(); }
+    var hot = heroHeart.classList.contains("spiking");
+    var col = hot ? "#ff2d46" : "#5be38a";
+    pctx.lineWidth = 3 * DPR; pctx.lineJoin = "round"; pctx.strokeStyle = col;
+    pctx.shadowColor = col; pctx.shadowBlur = 14 * DPR;
+    pctx.beginPath();
+    var mid = h * .55, amp = h * .36;
+    for (var i = 0; i < samples.length; i++) {
+      var x = w - (samples.length - 1 - i) * step, y = mid - samples[i] * amp;
+      if (i === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
+    }
+    pctx.stroke();
+    pctx.shadowBlur = 0;
+    var lastY = mid - samples[samples.length - 1] * amp;
+    pctx.fillStyle = "#fff"; pctx.beginPath(); pctx.arc(w - 1, lastY, 4 * DPR, 0, 6.3); pctx.fill();
+  }
+
+  // ---------- Meeting demo ----------
+  var PLAYERS = [
+    { n: "Nova", c: "#e8283c" }, { n: "Mango", c: "#ff9a1f" }, { n: "Pixel", c: "#2f6bff" },
+    { n: "Biscuit", c: "#f5e04a" }, { n: "Comet", c: "#38e0a0" }, { n: "Echo", c: "#b45cff" }
+  ];
+  var platesEl = document.getElementById("plates");
+  var timerEl = document.getElementById("timer"), verdictEl = document.getElementById("verdict"), againBtn = document.getElementById("again");
+  var plates = PLAYERS.map(function (p) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "plate";
+    b.innerHTML = '<span class="who" style="--pc:' + p.c + '"></span><span class="info"><span class="row">' +
+      '<svg class="heart" viewBox="-6 -6 112 102"><use href="#heart"/></svg><span class="bpm">--</span><span class="unit">BPM</span><canvas></canvas></span>' +
+      '<span class="name">' + p.n + '</span></span><span class="stamp"></span>';
+    platesEl.appendChild(b);
+    return { el: b, p: p, heart: b.querySelector("svg"), bpmEl: b.querySelector(".bpm"), cv: b.querySelector("canvas"), stamp: b.querySelector(".stamp"), hist: [], bpm: 0, base: 0, nextBeat: 0 };
+  });
+  var round = null;
+
+  function newRound() {
+    var liar = Math.floor(Math.random() * plates.length);
+    var noWatch = (liar + 1 + Math.floor(Math.random() * (plates.length - 1))) % plates.length;
+    round = { liar: liar, left: 30, done: false, vote: -1, spikes: [] };
+    plates.forEach(function (pl, i) {
+      pl.base = 70 + Math.random() * 22;
+      pl.bpm = pl.base; pl.hist = [];
+      for (var k = 0; k < 40; k++) pl.hist.push(pl.base + (Math.random() - .5) * 3);
+      pl.noWatch = i === noWatch;
+      pl.el.disabled = false; pl.el.classList.remove("alarm", "out");
+      pl.stamp.className = "stamp"; pl.stamp.textContent = "";
+      pl.heart.classList.toggle("flat", pl.noWatch);
+      pl.spikeAt = -1;
+    });
+    // The liar spikes twice, one honest player gets a single false alarm
+    var honest = (liar + 1 + Math.floor(Math.random() * (plates.length - 1))) % plates.length;
+    if (honest === noWatch) honest = (honest + 1) % plates.length;
+    if (honest === liar) honest = (honest + 1) % plates.length;
+    round.spikes = [
+      { who: liar, at: 26 - Math.floor(Math.random() * 3), len: 6, up: 26 },
+      { who: honest, at: 18 - Math.floor(Math.random() * 3), len: 4, up: 17 },
+      { who: liar, at: 10 - Math.floor(Math.random() * 3), len: 6, up: 30 }
+    ];
+    verdictEl.textContent = ""; againBtn.hidden = true; timerEl.textContent = round.left;
+  }
+
+  function finish(vote) {
+    if (round.done) return;
+    round.done = true; round.vote = vote;
+    plates.forEach(function (pl, i) {
+      pl.el.disabled = true;
+      if (i !== round.liar && i !== vote) pl.el.classList.add("out");
+    });
+    var liarPl = plates[round.liar];
+    liarPl.stamp.className = "stamp bad show";
+    if (vote >= 0 && vote !== round.liar) plates[vote].stamp.className = "stamp good show";
+    refreshVerdict();
+    againBtn.hidden = false;
+  }
+  function refreshVerdict() {
+    if (!round || !round.done) return;
+    plates[round.liar].stamp.textContent = t("demo.liar");
+    if (round.vote >= 0 && round.vote !== round.liar) plates[round.vote].stamp.textContent = t("demo.honest");
+    var key = round.vote < 0 ? "demo.skip" : round.vote === round.liar ? "demo.right" : "demo.wrong";
+    verdictEl.textContent = t(key).replace("{n}", round.vote >= 0 ? plates[round.vote].p.n : "").replace("{l}", plates[round.liar].p.n);
+    verdictEl.style.color = key === "demo.right" ? "var(--trace)" : "#fff";
+  }
+  window.__refreshVerdict = refreshVerdict;
+  plates.forEach(function (pl, i) { pl.el.addEventListener("click", function () { finish(i); }); });
+  againBtn.addEventListener("click", newRound);
+
+  var meetingVisible = false;
+  function meetingTick() {
+    if (!round || !meetingVisible) return;
+    if (!round.done) {
+      round.left -= .5;
+      timerEl.textContent = Math.max(0, Math.ceil(round.left));
+      if (round.left <= 0) finish(-1);
+    }
+    plates.forEach(function (pl, i) {
+      if (pl.noWatch) { pl.bpmEl.textContent = "--"; return; }
+      var target = pl.base, alarm = false;
+      round.spikes.forEach(function (s) {
+        if (s.who === i && round.left <= s.at && round.left > s.at - s.len) { target = pl.base + s.up; alarm = true; }
+      });
+      if (round.done && i === round.liar) target = pl.base + 12;
+      pl.bpm += (target - pl.bpm) * (alarm ? .55 : .2) + (Math.random() - .5) * 2;
+      pl.hist.push(pl.bpm); if (pl.hist.length > 40) pl.hist.shift();
+      pl.bpmEl.textContent = Math.round(pl.bpm);
+      var recent = pl.hist[pl.hist.length - 1] - Math.min.apply(null, pl.hist.slice(-20));
+      pl.el.classList.toggle("alarm", !round.done && recent >= 15);
+    });
+  }
+  setInterval(meetingTick, 500);
+
+  function drawTraces(now) {
+    plates.forEach(function (pl) {
+      if (pl.noWatch) { if (pl.cv.width) { var c0 = pl.cv.getContext("2d"); c0.clearRect(0, 0, pl.cv.width, pl.cv.height); } return; }
+      if (pl.cv.width !== Math.round(pl.cv.getBoundingClientRect().width * DPR)) fit(pl.cv);
+      var c = pl.cv.getContext("2d"), w = pl.cv.width, h = pl.cv.height, hs = pl.hist;
+      c.clearRect(0, 0, w, h);
+      var lo = Math.min.apply(null, hs) - 4, hi = Math.max(lo + 30, Math.max.apply(null, hs) + 4);
+      var hot = pl.el.classList.contains("alarm");
+      c.strokeStyle = hot ? "#ff2d46" : "#2fa85a"; c.lineWidth = 2 * DPR; c.lineJoin = "round";
+      c.beginPath();
+      for (var i = 0; i < hs.length; i++) {
+        var x = i / (hs.length - 1) * (w - 4 * DPR), y = h - 2 * DPR - (hs[i] - lo) / (hi - lo) * (h - 4 * DPR);
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+      c.fillStyle = hot ? "#ff2d46" : "#fff"; c.beginPath(); c.arc(x, y, 2.2 * DPR, 0, 6.3); c.fill();
+      if (now > pl.nextBeat) { pulse(pl.heart); pl.nextBeat = now + 60000 / pl.bpm; }
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { meetingVisible = e.isIntersecting; if (meetingVisible && !round) newRound(); });
+    }, { threshold: .25 }).observe(document.getElementById("meeting"));
+  } else { meetingVisible = true; newRound(); }
+
+  // ---------- Frame loop ----------
+  function frame(now) {
+    drawStars(now);
+    if (window.scrollY < window.innerHeight * 1.2) drawPoly();
+    if (meetingVisible) drawTraces(now);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- Heart tile + reveal on scroll ----------
+  var tile = document.getElementById("tile");
+  function onScroll() { tile.classList.toggle("show", window.scrollY > window.innerHeight * .7); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce) {
+    var ro = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } });
+    }, { threshold: .12 });
+    reveals.forEach(function (r) { ro.observe(r); });
+  } else { reveals.forEach(function (r) { r.classList.add("in"); }); }
+
+  // ---------- Initial language ----------
+  var saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  var browserDe = (navigator.language || "").toLowerCase().indexOf("de") === 0;
+  setLang(saved || (browserDe ? "de" : "en"));
+})();
+</script>
+</body>
+</html>

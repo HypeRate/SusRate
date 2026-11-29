@@ -67,8 +67,12 @@ The user speaks German; answer in German.
   to give up after the third HUD rebuild), detector row above the name clear of the vote icons.
 - Still to check in game: tile placement during a round (settings and map buttons), spike alarm and
   glow (+15 BPM within 10 s).
-- v0.1.0 tagged; CI built the GitHub release (ZIP with API key + DLL). Not yet on CurseForge: the
-  user uploads that release ZIP by hand. Repo is still private, so `[GITHUB-LINK]` in CURSEFORGE.md
-  stays open. Release notes: CHANGELOG.md.
+- v0.1.0 tagged; CI built the GitHub release (ZIP with API key + DLL), uploaded to CurseForge by
+  hand. Release notes: CHANGELOG.md.
+- Landing page `site/` (static, no build; Coolify → among-us.hyperate.io), built after the
+  GD site. Download buttons link the versioned release ZIP
+  (`releases/download/v0.1.0/SusRate-v0.1.0-x64.zip`, 3×): bump on every release. Umami uses the GD
+  site's website id; the tracked URL `among-us.hyperate.io` tells them apart.
+- CurseForge page is live: https://www.curseforge.com/among-us/all-mods/susrate-real-heart-rate-in-meetings
 - Texts, logo and screenshots for the CurseForge page: CURSEFORGE.md, `docs/curseforge/`.
   German test guide: TESTANLEITUNG.md.

@@ -15,7 +15,7 @@ CurseForge ships BepInEx inside the ZIP, so players only unpack it into the game
 | Game version (file) | Steam (and Epic, if offered) |
 | Release type | Beta for 0.x, Release from 1.0 |
 | License | MIT |
-| Source | link to the GitHub repository (only once it is public; leave empty while private) |
+| Source | https://github.com/HypeRate/SusRate |
 | Logo | `docs/curseforge/logo-400.png` (400×400, drawn from `SpriteArt`, no Innersloth artwork) |
 | Screenshots | `docs/curseforge/0-…` to `5-…` in this order (in-game, window frame cropped, HypeRate ID pixelated) |
 
@@ -53,7 +53,8 @@ Now you know who to vote for.
 PC only (Steam, Epic, Microsoft Store).
 
 ❤️ HypeRate: https://www.hyperate.io/
-💻 Source code: [GITHUB-LINK]
+🌐 Website: https://among-us.hyperate.io/
+💻 Source code: https://github.com/HypeRate/SusRate
 
 ━━━━━━━━━━━━━━━━━━━━
 ⚙️ SETTINGS
@@ -80,6 +81,8 @@ are property of Innersloth LLC. © Innersloth LLC.
 2. Tag `v<version>` and push it; CI builds the ZIP with the API key from the repository secret
    and attaches it to the GitHub release. Upload that ZIP: a local build without
    `hyperate-api-key.txt` cannot connect to HypeRate (`tools/package.sh` refuses to pack it).
-3. Test the ZIP once on a clean Among Us install
-4. Upload it with changelog, game version "Steam", release type Beta
-5. CurseForge reviews new projects by hand (usually 1–3 days) before the page goes live
+3. Raise the version in the three download links in `site/index.html` (`v<version>/SusRate-v<version>-x64.zip`)
+   and push, so the website points at the new ZIP
+4. Test the ZIP once on a clean Among Us install
+5. Upload it with changelog, game version "Steam", release type Beta
+6. CurseForge reviews new projects by hand (usually 1–3 days) before the page goes live
