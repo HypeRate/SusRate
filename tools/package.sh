@@ -12,6 +12,12 @@ VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/SusRate/SusRate.cspr
 OUT="dist/SusRate-v${VERSION}-x64.zip"
 WORK="dist/work"
 
+# Without the key the DLL cannot connect to HypeRate: never pack such a build by accident.
+if [ -z "${HYPERATE_API_KEY:-}" ] && [ ! -s hyperate-api-key.txt ] && [ "${ALLOW_NO_KEY:-}" != 1 ]; then
+  echo "No HypeRate API key (HYPERATE_API_KEY or hyperate-api-key.txt); set ALLOW_NO_KEY=1 to pack anyway" >&2
+  exit 1
+fi
+
 dotnet build src/SusRate/SusRate.csproj -c Release
 
 rm -rf "$WORK" "$OUT"

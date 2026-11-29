@@ -15,9 +15,9 @@ CurseForge ships BepInEx inside the ZIP, so players only unpack it into the game
 | Game version (file) | Steam (and Epic, if offered) |
 | Release type | Beta for 0.x, Release from 1.0 |
 | License | MIT |
-| Source | link to the GitHub repository |
-| Logo | 400×400, heart + crewmate-free design (no Innersloth artwork) |
-| Screenshots | `docs/ui-preview.png`, `docs/ui-preview-meeting.png`, later real in-game screenshots |
+| Source | link to the GitHub repository (only once it is public; leave empty while private) |
+| Logo | `docs/curseforge/logo-400.png` (400×400, drawn from `SpriteArt`, no Innersloth artwork) |
+| Screenshots | `docs/curseforge/0-…` to `5-…` in this order (in-game, window frame cropped, HypeRate ID pixelated) |
 
 File name on upload: `SusRate v0.1.0 (x64 - Steam/Epic/MS Store)`, same pattern the big mods use.
 
@@ -76,7 +76,10 @@ are property of Innersloth LLC. © Innersloth LLC.
 
 ## Upload checklist
 
-1. Raise `<Version>` in `src/SusRate/SusRate.csproj`, run `tools/package.sh`
-2. Test the ZIP once on a clean Among Us install
-3. Upload `dist/SusRate-v<version>-x64.zip` with changelog, game version "Steam"
-4. Tag `v<version>` on GitHub so the same ZIP lands in the release
+1. Raise `<Version>` in `src/SusRate/SusRate.csproj` (first upload: 0.1.0 as is)
+2. Tag `v<version>` and push it; CI builds the ZIP with the API key from the repository secret
+   and attaches it to the GitHub release. Upload that ZIP: a local build without
+   `hyperate-api-key.txt` cannot connect to HypeRate (`tools/package.sh` refuses to pack it).
+3. Test the ZIP once on a clean Among Us install
+4. Upload it with changelog, game version "Steam", release type Beta
+5. CurseForge reviews new projects by hand (usually 1–3 days) before the page goes live
