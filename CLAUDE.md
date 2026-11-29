@@ -53,7 +53,7 @@ The user speaks German; answer in German.
 - Package layout in the game folder: `winhttp.dll` + `doorstop_config.ini` (paths rewritten to
   `SusRate\…`) next to `Among Us.exe`, everything else in one `SusRate` folder.
 
-## Current state (2026-11-29)
+## Current state (2026-11-29, v0.1.0 released)
 
 - Verified in game (Windows, official server): loader, HypeRate connection, heart tile top right in
   the lobby (frame same height as the chat/settings group), panel above the Game Settings menu with
@@ -67,4 +67,8 @@ The user speaks German; answer in German.
   to give up after the third HUD rebuild), detector row above the name clear of the vote icons.
 - Still to check in game: tile placement during a round (settings and map buttons), spike alarm and
   glow (+15 BPM within 10 s).
-- Texts for the CurseForge page: CURSEFORGE.md. German test guide: TESTANLEITUNG.md.
+- v0.1.0 tagged; CI built the GitHub release (ZIP with API key + DLL). Not yet on CurseForge: the
+  user uploads that release ZIP by hand. Repo is still private, so `[GITHUB-LINK]` in CURSEFORGE.md
+  stays open. Release notes: CHANGELOG.md.
+- Texts, logo and screenshots for the CurseForge page: CURSEFORGE.md, `docs/curseforge/`.
+  German test guide: TESTANLEITUNG.md.

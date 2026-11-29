@@ -3,9 +3,9 @@
 ## Vorbereitung (einmalig, ca. 5 Minuten)
 
 1. **ZIP holen:** `SusRate-v0.1.0-x64.zip`
-   - entweder vom Mac: `dist/SusRate-v0.1.0-x64.zip` in diesem Ordner
-   - oder auf GitHub: Repo HypeRate/SusRate › Actions › neuester „Build“ › Artefakt **SusRate**
-     (enthält das ZIP, einmal mehr entpacken)
+   - auf GitHub: Repo HypeRate/SusRate › Releases › **v0.1.0** (oder später von CurseForge)
+   - Zwischenstände: Actions › neuester „Build“ › Artefakt **SusRate** (enthält das ZIP, einmal mehr entpacken)
+   - Nicht lokal ohne API-Key bauen: so ein ZIP kann sich nicht mit HypeRate verbinden
 2. **Among-Us-Ordner öffnen:** Steam › Rechtsklick auf Among Us › Verwalten › Lokale Dateien durchsuchen.
    Tipp: Vorher den ganzen Ordner kopieren (z. B. „Among Us Modded“), dann bleibt das Original sauber.
 3. **Alles aus dem ZIP in diesen Ordner kopieren**, direkt neben `Among Us.exe`.

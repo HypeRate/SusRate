@@ -2,27 +2,31 @@
 
 **Your real heart rate in Among Us, powered by [HypeRate](https://www.hyperate.io/).**
 
-In every meeting you see the real heart rate of each player under their name. Someone says they were
+In every meeting you see the real heart rate of each player right above their name. Someone says they were
 in Electrical, but their pulse jumps 20 beats? Now you know who to vote for.
 
 > Fan-made mod, not affiliated with Innersloth LLC. Among Us is a trademark of Innersloth LLC.
 
-![SusRate panel (preview rendered from the mod's own sprites; the game uses its own font)](docs/ui-preview.png)
+![Voting results with heart, BPM and polygraph trace on each name plate](docs/curseforge/0-lie-detector-closeup.jpg)
 
-## Features (MVP, version 0.1)
+## Features (version 0.1.0)
 
 - **Heart tile** in the top-right corner, next to the game's chat and settings buttons and in their
   style: a heart beating at your real BPM. Click it to open the SusRate panel.
 - **SusRate panel** in the Among Us look: enter your HypeRate ID, see the connection, switch sharing
   and the badge. Opens by itself the first time you enter a lobby without an ID.
-- **Lie detector in meetings:** right on every name plate, under the name, a heart beating at that
+- **Lie detector in meetings:** right on every name plate, above the name, a heart beating at that
   player's BPM, the number and a thin polygraph trace of the last 20 seconds
 - **Spike:** if someone's heart rate rises by 15+ BPM within ten seconds, number and trace turn red
   and a soft red glow pulses around their plate
-
-![Lie detector in a meeting (schematic meeting screen, SusRate parts as designed)](docs/ui-preview-meeting.png)
-- **Privacy:** switch off sharing in the config, then only you see your heart rate
+- **Privacy:** switch off sharing in the panel, then only you see your heart rate
 - Players without SusRate or without a heart rate show `-- BPM` and play as usual
+- **Works on the official servers:** heart rates travel through HypeRate, not through the game
+
+| | |
+| --- | --- |
+| ![Meeting](docs/curseforge/1-meeting-lie-detector.jpg) | ![SusRate panel](docs/curseforge/3-settings-panel.jpg) |
+| ![Heart tile in the lobby](docs/curseforge/4-lobby-heart-tile.jpg) | ![Heart tile during a round](docs/curseforge/5-heart-tile-in-round.jpg) |
 
 ## What you need
 
@@ -95,7 +99,8 @@ dotnet run --project tools/SpritePreview -- sprite-preview
 The build needs a HypeRate API key, which is **never committed**. Put it into
 `hyperate-api-key.txt` in the repository root (git-ignored) or into the environment variable
 `HYPERATE_API_KEY`; in GitHub Actions it comes from the repository secret `HYPERATE_API_KEY`.
-Without a key the build still works, but the direct connection is off (Desktop fallback only).
+Without a key the build still works, but the direct connection is off (Desktop fallback only),
+and `tools/package.sh` refuses to pack it (`ALLOW_NO_KEY=1` to force).
 
 ```bash
 dotnet build src/SusRate/SusRate.csproj -c Release
@@ -112,8 +117,10 @@ CurseForge page are in [CURSEFORGE.md](CURSEFORGE.md).
 ## Good to know
 
 - Among Us updates can break mods until SusRate is rebuilt for the new version.
-- Whether mods with their own network messages work on the official servers is not guaranteed;
-  for stable rounds use a private lobby or your own server (e.g. [Impostor](https://github.com/Impostor/Impostor)).
+- Heart rates are shared through HypeRate's lobby channel, so SusRate works on the official servers
+  (tested). Players who only use the HypeRate Desktop file are shared through a game message, which
+  works on custom servers only (e.g. [Impostor](https://github.com/Impostor/Impostor)); the official
+  servers kick senders of unknown messages, so SusRate never sends it there.
 
 ## Roadmap
 
